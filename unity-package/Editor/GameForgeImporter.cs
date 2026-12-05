@@ -27,7 +27,7 @@ namespace GameForge.Editor
             ImportFromPath(path);
         }
 
-        public static GameForgeDatabaseSO ImportFromPath(string jsonPath)
+        public static GameForgeDatabaseSO ImportFromPath(string jsonPath, bool refreshAssets = true)
         {
             string fullPath = Path.IsPathRooted(jsonPath)
                 ? jsonPath
@@ -69,7 +69,10 @@ namespace GameForge.Editor
 
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
+            if (refreshAssets)
+            {
+                AssetDatabase.Refresh();
+            }
 
             Debug.Log($"[GameForge] Imported '{db.projectName}' -> {OutputAssetPath} (hero: {db.heroPreset?.name}, {db.items.Count} items, {db.skills.Count} skills, {db.enemies.Count} enemies, {db.synergies.Count} synergies, {db.dialogues.Count} dialogues, {db.quests.Count} quests).");
             return db;
@@ -186,6 +189,25 @@ namespace GameForge.Editor
             if (!AssetDatabase.IsValidFolder(full))
             {
                 AssetDatabase.CreateFolder(parent, folderName);
+            }
+        }
+    }
+
+    public class GameForgeAutoSyncPostprocessor : AssetPostprocessor
+    {
+        private static void OnPostprocessAllAssets(
+            string[] importedAssets,
+            string[] deletedAssets,
+            string[] movedAssets,
+            string[] movedFromAssetPaths)
+        {
+            foreach (string assetPath in importedAssets)
+            {
+                if (assetPath == GameForgeImporter.BundledDataJsonPath)
+                {
+                    GameForgeImporter.ImportFromPath(GameForgeImporter.BundledDataJsonPath, refreshAssets: false);
+                    break;
+                }
             }
         }
     }

@@ -4,6 +4,8 @@ import dungeonBuilderCs from '../../../unity-package/Scripts/GameForgeDungeonBui
 import enemyEncounterCs from '../../../unity-package/Scripts/GameForgeEnemyEncounter.cs?raw';
 import runControllerCs from '../../../unity-package/Scripts/GameForgeRunController.cs?raw';
 import dialogueRunnerCs from '../../../unity-package/Scripts/GameForgeDialogueRunner.cs?raw';
+import npcInteractableCs from '../../../unity-package/Scripts/GameForgeNpcInteractable.cs?raw';
+import floatingTextCs from '../../../unity-package/Scripts/GameForgeFloatingText.cs?raw';
 import importerCs from '../../../unity-package/Editor/GameForgeImporter.cs?raw';
 
 export interface UnityScriptEntry {
@@ -49,6 +51,18 @@ export const UNITY_SCRIPTS_CATALOG: UnityScriptEntry[] = [
     filename: 'GameForgeDialogueRunner.cs',
     unityPath: 'Assets/GameForge/Scripts/GameForgeDialogueRunner.cs',
     content: dialogueRunnerCs,
+  },
+  {
+    id: 'npcInteractable',
+    filename: 'GameForgeNpcInteractable.cs',
+    unityPath: 'Assets/GameForge/Scripts/GameForgeNpcInteractable.cs',
+    content: npcInteractableCs,
+  },
+  {
+    id: 'floatingText',
+    filename: 'GameForgeFloatingText.cs',
+    unityPath: 'Assets/GameForge/Scripts/GameForgeFloatingText.cs',
+    content: floatingTextCs,
   },
   {
     id: 'importer',

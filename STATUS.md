@@ -1,23 +1,23 @@
 # STATUS — Unity Game Forge
 
 ## Estado Atual
-- **Fase:** Base da **Demo Scene Jogável** validada na Unity (`SampleScene.unity`) rumo ao produto comercial (**Itch.io / Gumroad / Unity Asset Store**).
-- **Build & QA:** Studio Web (`tsc -b && vite build`) OK; Unity `SampleScene` validada em Play Mode via `unityMCP` com `0` erros no Console.
+- **Fase:** **Unity Auto-Sync (1-Clique)** + **Base da Demo Scene Jogável** validados rumo ao produto comercial (**Itch.io / Gumroad / Unity Asset Store**).
+- **Build & QA:** Studio Web (`tsc -b && vite build`) OK; `Sync to Unity` validado no navegador (`200 OK`, `0` erros) com auto-reimport do `GameForgeDatabase.asset` na Unity via `GameForgeAutoSyncPostprocessor`.
 
 ## Concluído
-- **2026-12-05:** **Base da Cena Demo Jogável (`SampleScene`):** `GameForgeNPC` (`GameForgeNpcInteractable.cs` + `GameForgeDialogueRunner`), `GameForgeFloatingText.cs` (dano/crítico/cura/recompensas em 3D) e correção de `NullReferenceException` no `GameForgeRunController.cs`, tudo espelhado entre `Assets/GameForge/` e `unity-package/`.
-- **2026-12-05:** Direcionamento comercial definido no `GEMINI.md` e `PROXIMOS_PASSOS.md` (foco em *Roguelike Balance & Synergy Lab + Unity Toolkit*).
+- **2026-12-05:** **Unity Auto-Sync (1-Clique):** Middleware `/api/sync-unity` no Vite (`vite.config.ts`), UI de sync em `UnityExportView.tsx`, catálogo completo em `unityScriptsCatalog.ts` e `GameForgeAutoSyncPostprocessor` em `GameForgeImporter.cs`.
+- **2026-12-05:** **Base da Cena Demo Jogável (`SampleScene`):** `GameForgeNPC` (`GameForgeNpcInteractable.cs` + `GameForgeDialogueRunner`), `GameForgeFloatingText.cs` e fix de `NullReferenceException` no `GameForgeRunController.cs`.
 - **2026-12-04:** **Visual Quest & Dialogue Forge**, **3D Dungeon & Encounter Architect** (Three.js), **Combat Lab** (1v1 + Multi-Floor) e `unity-package/` base.
 
 ## Arquivos Principais
-- `unity-package/Scripts/GameForgeRunController.cs` (integração de diálogo, floating text e fix de modal)
-- `unity-package/Scripts/GameForgeNpcInteractable.cs`, `GameForgeFloatingText.cs`
-- `studio/` (React + TypeScript + Three.js), `GEMINI.md`, `STATUS.md`, `PROXIMOS_PASSOS.md`
+- `studio/vite.config.ts`, `studio/src/components/UnityExportView.tsx`, `studio/src/engine/unityScriptsCatalog.ts`
+- `unity-package/Editor/GameForgeImporter.cs`, `unity-package/Scripts/GameForgeRunController.cs`, `GameForgeNpcInteractable.cs`, `GameForgeFloatingText.cs`
+- `GEMINI.md`, `STATUS.md`, `PROXIMOS_PASSOS.md`
 
 ## Próximo Passo Recomendado
-- **Unity Auto-Sync (1-Clique):** Sincronizar `gameforge-data.json` e `dungeon-seed.json` direto do Studio Web para `Assets/GameForge/Data/` (via endpoint local/CLI ou File System Access API) sem download manual.
+- **Empacotamento Comercial (`unity-package/`):** Adicionar `.asmdef` (`GameForge.Runtime.asmdef` e `GameForge.Editor.asmdef`), garantir compatibilidade URP/Built-in sem avisos e criar documentação em inglês (`unity-package/README.md`) para Itch.io / Gumroad / Asset Store.
 
 ## Possíveis Próximas Etapas (Rumo ao Lançamento)
-1. **Unity Auto-Sync (1-Clique):** Exportação direta do Studio para o projeto Unity + reimport automático.
-2. **Empacotamento Comercial:** `.asmdef` (`GameForge.Runtime`, `GameForge.Editor`), compatibilidade URP/Built-in, documentação em inglês.
-3. **Edição Free/Lite vs Pro:** Preparar página Itch.io / Gumroad e pacote para Unity Asset Store.
+1. **Empacotamento Comercial:** `.asmdef`, documentação em inglês e checklist Unity Asset Store / Itch.io.
+2. **Polimento da Cena Demo:** Botões de HUD/atalhos visíveis, som/partícula simples de impacto e prefab do `GameForgeNPC`.
+3. **Edição Free/Lite vs Pro:** Definir escopo e empacotar release v1.4 para distribuição.

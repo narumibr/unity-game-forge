@@ -44,6 +44,11 @@ namespace GameForge
         private readonly List<GameForgeEnemyEncounter> _encounters = new List<GameForgeEnemyEncounter>();
         private readonly List<GameForgeNpcInteractable> _npcs = new List<GameForgeNpcInteractable>();
         private bool _dialogueWired;
+        private float _heroPulseTimer;
+        private float _enemyPulseTimer;
+        private Vector3 _heroBaseScale = Vector3.one;
+        private Vector3 _enemyBaseScale = Vector3.one;
+        private Transform _pulsedEnemyTransform;
         private GUIStyle _boxStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _labelStyle;
@@ -87,6 +92,11 @@ namespace GameForge
 
             SetupDialogueRunner();
             RefreshNpcs();
+            if (heroVisual == null) heroVisual = transform;
+            _heroBaseScale = heroVisual.localScale;
+            _heroPulseTimer = 0f;
+            _enemyPulseTimer = 0f;
+            _pulsedEnemyTransform = null;
 
             InventoryItemIds.Clear();
             if (database.heroPreset?.equippedItemIds != null)
@@ -230,6 +240,7 @@ namespace GameForge
         private void Update()
         {
             if (database == null || HeroBuild == null) return;
+            UpdateHitPulses();
 
             Keyboard kb = Keyboard.current;
             if (kb != null)
@@ -441,6 +452,16 @@ namespace GameForge
                 string txt = hasCrit ? $"-{enemyDmg} CRIT!" : $"-{enemyDmg}";
                 Color col = hasCrit ? new Color(1f, 0.72f, 0.18f) : new Color(1f, 0.95f, 0.45f);
                 GameForgeFloatingText.Spawn(enemyPos, txt, col, scale: hasCrit ? 0.15f : 0.12f);
+
+                if (ActiveEncounter != null)
+                {
+                    if (_pulsedEnemyTransform != ActiveEncounter.transform)
+                    {
+                        _pulsedEnemyTransform = ActiveEncounter.transform;
+                        _enemyBaseScale = _pulsedEnemyTransform.localScale;
+                    }
+                    _enemyPulseTimer = 0.22f;
+                }
             }
 
             if (heroDmg > 0)
@@ -450,6 +471,26 @@ namespace GameForge
                     $"-{heroDmg}",
                     new Color(1f, 0.32f, 0.32f)
                 );
+                _heroPulseTimer = 0.22f;
+            }
+        }
+
+        private void UpdateHitPulses()
+        {
+            if (_heroPulseTimer > 0f && heroVisual != null)
+            {
+                _heroPulseTimer = Mathf.Max(0f, _heroPulseTimer - Time.deltaTime);
+                float t = _heroPulseTimer / 0.22f;
+                heroVisual.localScale = _heroBaseScale * (1f + Mathf.Sin(t * Mathf.PI) * 0.25f);
+                if (_heroPulseTimer <= 0f) heroVisual.localScale = _heroBaseScale;
+            }
+
+            if (_enemyPulseTimer > 0f && _pulsedEnemyTransform != null)
+            {
+                _enemyPulseTimer = Mathf.Max(0f, _enemyPulseTimer - Time.deltaTime);
+                float t = _enemyPulseTimer / 0.22f;
+                _pulsedEnemyTransform.localScale = _enemyBaseScale * (1f + Mathf.Sin(t * Mathf.PI) * 0.28f);
+                if (_enemyPulseTimer <= 0f) _pulsedEnemyTransform.localScale = _enemyBaseScale;
             }
         }
 
@@ -607,7 +648,7 @@ namespace GameForge
             EnsureGuiStyles();
 
             // Top-left Exploration & Build HUD
-            GUILayout.BeginArea(new Rect(14, 14, 390, 145), _boxStyle);
+            GUILayout.BeginArea(new Rect(14, 14, 410, 165), _boxStyle);
             GUILayout.Label($"{database.heroPreset.name} (Lv.{database.heroPreset.level}) — HP: {CurrentHp}/{MaxHp}", _headerStyle);
             GUILayout.Label(
                 $"ATK {HeroBuild.stats.attack}  |  DEF {HeroBuild.stats.defense}  |  SPD {HeroBuild.stats.speed}  |  CRIT {HeroBuild.stats.critChance * 100f:0}% ({HeroBuild.stats.critMultiplier:0.00}x)",
@@ -618,6 +659,7 @@ namespace GameForge
                 _labelStyle
             );
             GUILayout.Label(BannerMessage, _labelStyle);
+            GUILayout.Label("Controls: WASD Move | E Talk | 1-3/Space Fight | R Restart", _labelStyle);
             GUILayout.EndArea();
 
             if (ActiveCombat != null)

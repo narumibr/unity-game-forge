@@ -183,6 +183,32 @@ namespace GameForge.Editor
             EditorUtility.SetDirty(cam.gameObject);
         }
 
+        [MenuItem("Tools/GameForge/Export Commercial Package (.unitypackage)")]
+        public static void ExportCommercialPackage()
+        {
+            string defaultDir = Directory.GetParent(Application.dataPath).FullName;
+            string outputPath = EditorUtility.SaveFilePanel(
+                "Export GameForge UnityPackage",
+                defaultDir,
+                "unity-game-forge-v1.4.unitypackage",
+                "unitypackage"
+            );
+            if (string.IsNullOrEmpty(outputPath)) return;
+            ExportCommercialPackageTo(outputPath);
+        }
+
+        public static string ExportCommercialPackageTo(string outputPath)
+        {
+            var paths = new System.Collections.Generic.List<string> { "Assets/GameForge" };
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/SampleScene.unity") != null)
+            {
+                paths.Add("Assets/Scenes/SampleScene.unity");
+            }
+            AssetDatabase.ExportPackage(paths.ToArray(), outputPath, ExportPackageOptions.Recurse);
+            Debug.Log($"[GameForge] Exported commercial package -> {outputPath}");
+            return outputPath;
+        }
+
         private static void EnsureFolder(string parent, string folderName)
         {
             string full = $"{parent}/{folderName}";

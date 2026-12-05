@@ -1,42 +1,25 @@
 import React, { useState } from 'react';
 import { Download, Copy, Check, FileCode2 } from 'lucide-react';
 import type { ForgeProject } from '../types/forge';
-import {
-  generateUnityJson,
-  UNITY_COMBAT_CS,
-  UNITY_IMPORTER_CS,
-  UNITY_MODELS_CS,
-} from '../engine/unityExport';
+import { generateUnityJson } from '../engine/unityExport';
+import { UNITY_SCRIPTS_CATALOG } from '../engine/unityScriptsCatalog';
 
 interface Props {
   project: ForgeProject;
 }
 
-type CodeTab = 'json' | 'models' | 'importer' | 'combat';
-
 export const UnityExportView: React.FC<Props> = ({ project }) => {
-  const [tab, setTab] = useState<CodeTab>('json');
+  const [tab, setTab] = useState<string>('json');
   const [copied, setCopied] = useState(false);
 
   const jsonContent = generateUnityJson(project);
+  const activeScript = UNITY_SCRIPTS_CATALOG.find((s) => s.id === tab);
 
-  const activeContent =
-    tab === 'json'
-      ? jsonContent
-      : tab === 'models'
-      ? UNITY_MODELS_CS
-      : tab === 'importer'
-      ? UNITY_IMPORTER_CS
-      : UNITY_COMBAT_CS;
-
-  const activeFilename =
-    tab === 'json'
-      ? 'gameforge-data.json'
-      : tab === 'models'
-      ? 'GameForgeModels.cs'
-      : tab === 'importer'
-      ? 'GameForgeImporter.cs'
-      : 'GameForgeCombat.cs';
+  const activeContent = activeScript ? activeScript.content : jsonContent;
+  const activeFilename = activeScript ? activeScript.filename : 'gameforge-data.json';
+  const activeUnityPath = activeScript
+    ? activeScript.unityPath
+    : 'Assets/GameForge/Data/gameforge-data.json';
 
   const downloadFile = (content: string, filename: string) => {
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -57,20 +40,22 @@ export const UnityExportView: React.FC<Props> = ({ project }) => {
   return (
     <div className="export-layout">
       <div className="section-box">
-        <h3>How to Connect to Unity (3 Steps)</h3>
+        <h3>How to Connect to Unity (Single Source of Truth)</h3>
         <ol className="steps-list">
           <li>
-            Drop <code>GameForgeModels.cs</code> and <code>GameForgeCombat.cs</code> into{' '}
-            <code>Assets/Scripts/GameForge/</code>.
+            Place the runtime scripts into <code>Assets/GameForge/Scripts/</code> and{' '}
+            <code>GameForgeImporter.cs</code> into <code>Assets/GameForge/Editor/</code> (loaded
+            live from <code>unity-package/</code>).
           </li>
           <li>
-            Drop <code>GameForgeImporter.cs</code> into{' '}
-            <code>Assets/Editor/GameForgeImporter.cs</code>.
+            Export <code>gameforge-data.json</code> (and <code>dungeon-seed.json</code> from Dungeon
+            3D or via <code>npm.cmd run export:unity</code>) into{' '}
+            <code>Assets/GameForge/Data/</code>.
           </li>
           <li>
-            Download <code>gameforge-data.json</code> and in Unity click{' '}
-            <b>Tools → GameForge → Import JSON Database</b>. All your Items, Skills, Enemies &amp;
-            Synergies will be populated into <code>Assets/GameForgeData/GameForgeDatabase.asset</code>!
+            In Unity, run <b>Tools → GameForge → Import Bundled Data</b> (creates{' '}
+            <code>Assets/GameForge/Data/GameForgeDatabase.asset</code>) and{' '}
+            <b>Tools → GameForge → Build Dungeon In Scene</b> to generate the playable 3D dungeon!
           </li>
         </ol>
       </div>
@@ -83,24 +68,15 @@ export const UnityExportView: React.FC<Props> = ({ project }) => {
           >
             <FileCode2 size={14} /> gameforge-data.json
           </button>
-          <button
-            className={`btn btn-sm ${tab === 'models' ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setTab('models')}
-          >
-            GameForgeModels.cs
-          </button>
-          <button
-            className={`btn btn-sm ${tab === 'importer' ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setTab('importer')}
-          >
-            GameForgeImporter.cs
-          </button>
-          <button
-            className={`btn btn-sm ${tab === 'combat' ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setTab('combat')}
-          >
-            GameForgeCombat.cs
-          </button>
+          {UNITY_SCRIPTS_CATALOG.map((script) => (
+            <button
+              key={script.id}
+              className={`btn btn-sm ${tab === script.id ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => setTab(script.id)}
+            >
+              {script.filename}
+            </button>
+          ))}
         </div>
 
         <div className="row-actions">
@@ -115,6 +91,10 @@ export const UnityExportView: React.FC<Props> = ({ project }) => {
             <Download size={14} /> Download {activeFilename}
           </button>
         </div>
+      </div>
+
+      <div className="muted" style={{ fontSize: '0.82rem', marginBottom: '0.35rem' }}>
+        Unity target path: <code>{activeUnityPath}</code>
       </div>
 
       <pre className="code-viewer">{activeContent}</pre>

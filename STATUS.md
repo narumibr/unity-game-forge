@@ -1,24 +1,23 @@
 # STATUS — Unity Game Forge
 
 ## Estado Atual
-- **Fase:** v1.3 concluída e alinhada para produto comercial (**Itch.io / Gumroad / Unity Asset Store**).
-- **Build & QA:** `tsc -b && vite build` OK; todas as abas do Studio testadas no navegador com `0` erros; `unityMCP` conectado na `SampleScene`.
+- **Fase:** Base da **Demo Scene Jogável** validada na Unity (`SampleScene.unity`) rumo ao produto comercial (**Itch.io / Gumroad / Unity Asset Store**).
+- **Build & QA:** Studio Web (`tsc -b && vite build`) OK; Unity `SampleScene` validada em Play Mode via `unityMCP` com `0` erros no Console.
 
 ## Concluído
+- **2026-12-05:** **Base da Cena Demo Jogável (`SampleScene`):** `GameForgeNPC` (`GameForgeNpcInteractable.cs` + `GameForgeDialogueRunner`), `GameForgeFloatingText.cs` (dano/crítico/cura/recompensas em 3D) e correção de `NullReferenceException` no `GameForgeRunController.cs`, tudo espelhado entre `Assets/GameForge/` e `unity-package/`.
 - **2026-12-05:** Direcionamento comercial definido no `GEMINI.md` e `PROXIMOS_PASSOS.md` (foco em *Roguelike Balance & Synergy Lab + Unity Toolkit*).
-- **2026-12-04:** **Visual Quest & Dialogue Forge** + `GameForgeDialogueRunner.cs`.
-- **2026-12-04:** **3D Dungeon & Encounter Architect** (Three.js) + `GameForgeDungeonBuilder.cs`.
-- **2026-12-04:** **Combat Lab** (1v1 + Multi-Floor Run) + editores base + `unity-package/`.
+- **2026-12-04:** **Visual Quest & Dialogue Forge**, **3D Dungeon & Encounter Architect** (Three.js), **Combat Lab** (1v1 + Multi-Floor) e `unity-package/` base.
 
 ## Arquivos Principais
-- `studio/` (React + TypeScript + Three.js)
-- `unity-package/` (`GameForgeModels.cs`, `GameForgeCombat.cs`, `GameForgeDungeonBuilder.cs`, `GameForgeDialogueRunner.cs`, `Editor/GameForgeImporter.cs`)
-- `GEMINI.md`, `STATUS.md`, `PROXIMOS_PASSOS.md`, `README.md`
+- `unity-package/Scripts/GameForgeRunController.cs` (integração de diálogo, floating text e fix de modal)
+- `unity-package/Scripts/GameForgeNpcInteractable.cs`, `GameForgeFloatingText.cs`
+- `studio/` (React + TypeScript + Three.js), `GEMINI.md`, `STATUS.md`, `PROXIMOS_PASSOS.md`
 
 ## Próximo Passo Recomendado
-- **Integração Real + Cena Demo na Unity (via `unityMCP`):** Levar `unity-package/` para a Unity, gerar `GameForgeDatabase.asset`, instanciar a Dungeon 3D e iniciar o protótipo da **Demo Scene Jogável**.
+- **Unity Auto-Sync (1-Clique):** Sincronizar `gameforge-data.json` e `dungeon-seed.json` direto do Studio Web para `Assets/GameForge/Data/` (via endpoint local/CLI ou File System Access API) sem download manual.
 
 ## Possíveis Próximas Etapas (Rumo ao Lançamento)
-1. **Demo Scene Jogável na Unity:** Herói com movimento, combate com floating damage e diálogo com NPC.
-2. **Unity Auto-Sync (1-Clique):** Sincronizar JSON do Studio direto com `Assets/GameForgeData/` sem download manual.
-3. **Empacotamento Comercial:** `.asmdef`, documentação em inglês, versão Free/Lite vs Pro (Itch.io/Gumroad) e submissão Asset Store.
+1. **Unity Auto-Sync (1-Clique):** Exportação direta do Studio para o projeto Unity + reimport automático.
+2. **Empacotamento Comercial:** `.asmdef` (`GameForge.Runtime`, `GameForge.Editor`), compatibilidade URP/Built-in, documentação em inglês.
+3. **Edição Free/Lite vs Pro:** Preparar página Itch.io / Gumroad e pacote para Unity Asset Store.

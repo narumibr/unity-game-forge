@@ -13,6 +13,7 @@ namespace GameForge
         [Header("References")]
         public GameForgeDatabaseSO database;
         public GameForgeDungeonBuilder dungeonBuilder;
+        public GameForgeDialogueRunner dialogueRunner;
         public Transform heroVisual;
 
         [Header("Exploration Settings")]
@@ -35,9 +36,14 @@ namespace GameForge
 
         public CombatSession ActiveCombat { get; private set; }
         public GameForgeEnemyEncounter ActiveEncounter { get; private set; }
+        public DialogueNodeData ActiveDialogueNode { get; private set; }
+        public GameForgeNpcInteractable ActiveNpc { get; private set; }
         public List<string> InventoryItemIds { get; } = new List<string>();
+        public List<string> ActiveQuestIds { get; } = new List<string>();
 
         private readonly List<GameForgeEnemyEncounter> _encounters = new List<GameForgeEnemyEncounter>();
+        private readonly List<GameForgeNpcInteractable> _npcs = new List<GameForgeNpcInteractable>();
+        private bool _dialogueWired;
         private GUIStyle _boxStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _labelStyle;
@@ -74,7 +80,13 @@ namespace GameForge
             DungeonCleared = false;
             ActiveCombat = null;
             ActiveEncounter = null;
+            ActiveDialogueNode = null;
+            ActiveNpc = null;
+            ActiveQuestIds.Clear();
             BannerMessage = "Explore the dungeon (WASD / Arrows). Touch an Enemy Spawn to fight!";
+
+            SetupDialogueRunner();
+            RefreshNpcs();
 
             InventoryItemIds.Clear();
             if (database.heroPreset?.equippedItemIds != null)
@@ -111,6 +123,110 @@ namespace GameForge
             TotalEncounters = _encounters.Count;
         }
 
+        private void SetupDialogueRunner()
+        {
+            if (dialogueRunner == null)
+            {
+                dialogueRunner = GetComponent<GameForgeDialogueRunner>();
+                if (dialogueRunner == null)
+                {
+                    dialogueRunner = FindFirstObjectByType<GameForgeDialogueRunner>();
+                }
+            }
+            if (dialogueRunner == null) return;
+
+            dialogueRunner.database = database;
+            if (_dialogueWired) return;
+
+            dialogueRunner.OnQuestStarted += HandleQuestStarted;
+            dialogueRunner.OnItemGranted += HandleItemGranted;
+            dialogueRunner.OnXpGranted += HandleXpGranted;
+            _dialogueWired = true;
+        }
+
+        private void RefreshNpcs()
+        {
+            _npcs.Clear();
+            var found = FindObjectsByType<GameForgeNpcInteractable>(FindObjectsSortMode.None);
+            foreach (var npc in found)
+            {
+                npc.completed = false;
+                _npcs.Add(npc);
+            }
+        }
+
+        private void HandleQuestStarted(string questId)
+        {
+            if (!string.IsNullOrEmpty(questId) && !ActiveQuestIds.Contains(questId))
+            {
+                ActiveQuestIds.Add(questId);
+                BannerMessage = $"Quest Started: {questId}";
+                GameForgeFloatingText.Spawn(transform.position + Vector3.up * 2.4f, "Quest Accepted!", new Color(0.35f, 0.85f, 1f));
+            }
+        }
+
+        private void HandleItemGranted(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId)) return;
+            InventoryItemIds.Add(itemId);
+            ForgeItemData item = database != null ? database.GetItem(itemId) : null;
+            string itemName = item != null ? item.name : itemId;
+            BannerMessage = $"Received Item: {itemName}";
+            GameForgeFloatingText.Spawn(transform.position + Vector3.up * 2.8f, $"+ {itemName}", new Color(1f, 0.85f, 0.3f));
+        }
+
+        private void HandleXpGranted(int xpAmount)
+        {
+            if (xpAmount <= 0) return;
+            Xp += xpAmount;
+            GameForgeFloatingText.Spawn(transform.position + Vector3.up * 2.0f, $"+{xpAmount} XP", new Color(0.55f, 1f, 0.65f));
+        }
+
+        private GameForgeNpcInteractable GetNearbyNpc()
+        {
+            foreach (var npc in _npcs)
+            {
+                if (npc != null && npc.gameObject.activeInHierarchy && npc.IsPlayerInRange(transform.position))
+                {
+                    return npc;
+                }
+            }
+            return null;
+        }
+
+        public bool StartNpcDialogue(GameForgeNpcInteractable npc)
+        {
+            if (npc == null || dialogueRunner == null) return false;
+            dialogueRunner.database = database;
+            DialogueNodeData node = dialogueRunner.StartDialogue(npc.dialogueId);
+            if (node == null)
+            {
+                Debug.LogWarning($"[GameForge] Dialogue '{npc.dialogueId}' not found in database.");
+                return false;
+            }
+            ActiveNpc = npc;
+            ActiveDialogueNode = node;
+            return true;
+        }
+
+        public void SelectDialogueChoice(int choiceIndex)
+        {
+            if (dialogueRunner == null || ActiveDialogueNode == null) return;
+            DialogueNodeData next = dialogueRunner.SelectChoice(choiceIndex, id => InventoryItemIds.Contains(id));
+            ActiveDialogueNode = next;
+            if (ActiveDialogueNode == null)
+            {
+                if (ActiveNpc != null) ActiveNpc.completed = true;
+                ActiveNpc = null;
+            }
+        }
+
+        public void CloseDialogue()
+        {
+            ActiveDialogueNode = null;
+            ActiveNpc = null;
+        }
+
         private void Update()
         {
             if (database == null || HeroBuild == null) return;
@@ -128,13 +244,22 @@ namespace GameForge
                 {
                     HandleCombatHotkeys(kb);
                 }
+                else if (ActiveDialogueNode != null)
+                {
+                    HandleDialogueHotkeys(kb);
+                }
                 else if (!DungeonCleared && !HeroDefeated)
                 {
+                    GameForgeNpcInteractable nearbyNpc = GetNearbyNpc();
+                    if (nearbyNpc != null && kb.eKey.wasPressedThisFrame && StartNpcDialogue(nearbyNpc))
+                    {
+                        return;
+                    }
                     HandleMovement(kb);
                 }
             }
 
-            if (ActiveCombat == null && !DungeonCleared && !HeroDefeated)
+            if (ActiveCombat == null && ActiveDialogueNode == null && !DungeonCleared && !HeroDefeated)
             {
                 CheckProximityEncounters();
             }
@@ -270,15 +395,62 @@ namespace GameForge
                 return;
             }
 
+            int prevHeroHp = ActiveCombat.Hero.hp;
+            int prevEnemyHp = ActiveCombat.Enemy.hp;
+            int prevLogCount = ActiveCombat.Log.Count;
+
             ActiveCombat.ExecuteRound(skill, autoPickHeroSkill: false);
+            SpawnRoundFloatingText(prevHeroHp, prevEnemyHp, prevLogCount);
             SyncPostRoundState();
         }
 
         public void ExecuteAutoTurn()
         {
             if (ActiveCombat == null || ActiveCombat.IsFinished) return;
+            int prevHeroHp = ActiveCombat.Hero.hp;
+            int prevEnemyHp = ActiveCombat.Enemy.hp;
+            int prevLogCount = ActiveCombat.Log.Count;
+
             ActiveCombat.ExecuteRound(null, autoPickHeroSkill: true);
+            SpawnRoundFloatingText(prevHeroHp, prevEnemyHp, prevLogCount);
             SyncPostRoundState();
+        }
+
+        private void SpawnRoundFloatingText(int prevHeroHp, int prevEnemyHp, int prevLogCount)
+        {
+            if (ActiveCombat == null) return;
+
+            int enemyDmg = Mathf.Max(0, prevEnemyHp - ActiveCombat.Enemy.hp);
+            int heroDmg = Mathf.Max(0, prevHeroHp - ActiveCombat.Hero.hp);
+
+            bool hasCrit = false;
+            for (int i = prevLogCount; i < ActiveCombat.Log.Count; i++)
+            {
+                if (ActiveCombat.Log[i].Contains("[CRIT]"))
+                {
+                    hasCrit = true;
+                    break;
+                }
+            }
+
+            if (enemyDmg > 0)
+            {
+                Vector3 enemyPos = ActiveEncounter != null
+                    ? ActiveEncounter.transform.position + Vector3.up * 2.2f
+                    : transform.position + Vector3.forward * 2f + Vector3.up * 2.2f;
+                string txt = hasCrit ? $"-{enemyDmg} CRIT!" : $"-{enemyDmg}";
+                Color col = hasCrit ? new Color(1f, 0.72f, 0.18f) : new Color(1f, 0.95f, 0.45f);
+                GameForgeFloatingText.Spawn(enemyPos, txt, col, scale: hasCrit ? 0.15f : 0.12f);
+            }
+
+            if (heroDmg > 0)
+            {
+                GameForgeFloatingText.Spawn(
+                    transform.position + Vector3.up * 2.2f,
+                    $"-{heroDmg}",
+                    new Color(1f, 0.32f, 0.32f)
+                );
+            }
         }
 
         private void SyncPostRoundState()
@@ -326,6 +498,14 @@ namespace GameForge
                 {
                     int heal = Mathf.RoundToInt((MaxHp * restHealPercent) / 100f);
                     CurrentHp = Mathf.Min(MaxHp, CurrentHp + heal);
+                    if (heal > 0)
+                    {
+                        GameForgeFloatingText.Spawn(
+                            transform.position + Vector3.up * 2.5f,
+                            $"+{heal} HP",
+                            new Color(0.35f, 0.95f, 0.45f)
+                        );
+                    }
                     BannerMessage = $"Victory vs {foe.name}! +{foe.xpReward} XP, +{foe.goldReward}g, +{heal} Rest HP{lootNote}";
                 }
             }
@@ -360,6 +540,26 @@ namespace GameForge
             else if (kb.digit3Key.wasPressedThisFrame) ExecutePlayerSkill(2);
             else if (kb.digit4Key.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) ExecutePlayerSkill(-1);
             else if (kb.qKey.wasPressedThisFrame) ExecuteAutoTurn();
+        }
+
+        private void HandleDialogueHotkeys(Keyboard kb)
+        {
+            if (kb.escapeKey.wasPressedThisFrame)
+            {
+                CloseDialogue();
+                return;
+            }
+            if (ActiveDialogueNode == null || ActiveDialogueNode.choices == null) return;
+
+            for (int i = 0; i < ActiveDialogueNode.choices.Count && i < 9; i++)
+            {
+                Key key = Key.Digit1 + i;
+                if (kb[key].wasPressedThisFrame)
+                {
+                    SelectDialogueChoice(i);
+                    return;
+                }
+            }
         }
 
         private void EnsureGuiStyles()
@@ -414,7 +614,7 @@ namespace GameForge
                 _labelStyle
             );
             GUILayout.Label(
-                $"Encounters: {DefeatedCount}/{TotalEncounters}  |  XP: {Xp}  |  Gold: {Gold}g  |  Bonus DMG: +{HeroBuild.bonusDamagePercent}%",
+                $"Encounters: {DefeatedCount}/{TotalEncounters}  |  XP: {Xp}  |  Gold: {Gold}g  |  Quests: {ActiveQuestIds.Count}",
                 _labelStyle
             );
             GUILayout.Label(BannerMessage, _labelStyle);
@@ -424,9 +624,24 @@ namespace GameForge
             {
                 DrawCombatModal();
             }
+            else if (ActiveDialogueNode != null)
+            {
+                DrawDialogueModal();
+            }
             else if (DungeonCleared || HeroDefeated)
             {
                 DrawEndBanner();
+            }
+            else
+            {
+                GameForgeNpcInteractable nearbyNpc = GetNearbyNpc();
+                if (nearbyNpc != null)
+                {
+                    Rect promptRect = new Rect((Screen.width - 300f) * 0.5f, Screen.height - 76f, 300f, 44f);
+                    GUILayout.BeginArea(promptRect, _boxStyle);
+                    GUILayout.Label($"[E] Talk to {nearbyNpc.npcName}", _headerStyle);
+                    GUILayout.EndArea();
+                }
             }
         }
 
@@ -488,6 +703,8 @@ namespace GameForge
                     if (GUILayout.Button("[Space] Continue Exploring", _buttonStyle, GUILayout.Height(34)))
                     {
                         CloseFinishedCombatModal();
+                        GUILayout.EndArea();
+                        return;
                     }
                 }
                 else
@@ -495,9 +712,17 @@ namespace GameForge
                     if (GUILayout.Button("[R] Restart Run", _buttonStyle, GUILayout.Height(34)))
                     {
                         InitializeRun();
+                        GUILayout.EndArea();
+                        return;
                     }
                 }
                 GUILayout.EndHorizontal();
+            }
+
+            if (ActiveCombat == null)
+            {
+                GUILayout.EndArea();
+                return;
             }
 
             GUILayout.Space(8);
@@ -525,6 +750,49 @@ namespace GameForge
             string statusLine = statuses.Count > 0 ? string.Join(", ", statuses) : "Normal";
             GUILayout.Label($"ATK {c.attack} | DEF {c.defense} | SPD {c.speed} | Status: {statusLine}", _labelStyle);
             GUILayout.EndVertical();
+        }
+
+        private void DrawDialogueModal()
+        {
+            if (ActiveDialogueNode == null) return;
+            float w = Mathf.Min(600f, Screen.width - 32f);
+            float h = Mathf.Min(300f, Screen.height - 32f);
+            Rect modalRect = new Rect((Screen.width - w) * 0.5f, Screen.height - h - 24f, w, h);
+
+            GUILayout.BeginArea(modalRect, _boxStyle);
+            string speaker = !string.IsNullOrEmpty(ActiveDialogueNode.speaker)
+                ? ActiveDialogueNode.speaker
+                : (ActiveNpc != null ? ActiveNpc.npcName : "NPC");
+            GUILayout.Label(speaker, _headerStyle);
+            GUILayout.Space(6);
+            GUILayout.Label(ActiveDialogueNode.text, _labelStyle);
+            GUILayout.FlexibleSpace();
+
+            if (ActiveDialogueNode.choices != null)
+            {
+                for (int i = 0; i < ActiveDialogueNode.choices.Count; i++)
+                {
+                    DialogueChoiceData ch = ActiveDialogueNode.choices[i];
+                    bool hasReq = string.IsNullOrEmpty(ch.requiredItemId) || InventoryItemIds.Contains(ch.requiredItemId);
+                    GUI.enabled = hasReq;
+                    string label = hasReq
+                        ? $"[{i + 1}] {ch.text}"
+                        : $"[{i + 1}] {ch.text} (Requires {ch.requiredItemId})";
+                    if (GUILayout.Button(label, _buttonStyle, GUILayout.Height(30)))
+                    {
+                        SelectDialogueChoice(i);
+                        GUI.enabled = true;
+                        GUILayout.EndArea();
+                        return;
+                    }
+                }
+            }
+            GUI.enabled = true;
+            if (GUILayout.Button("[Esc] Close", _buttonStyle, GUILayout.Height(26)))
+            {
+                CloseDialogue();
+            }
+            GUILayout.EndArea();
         }
 
         private void DrawEndBanner()

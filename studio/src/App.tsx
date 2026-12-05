@@ -8,6 +8,7 @@ import {
   Box,
   Upload,
   RotateCcw,
+  Compass,
 } from 'lucide-react';
 import { DEFAULT_PROJECT } from './data/defaultProject';
 import type { ForgeProject } from './types/forge';
@@ -16,9 +17,10 @@ import { SkillsEditor } from './components/SkillsEditor';
 import { EnemiesEditor } from './components/EnemiesEditor';
 import { SynergiesEditor } from './components/SynergiesEditor';
 import { CombatSimView } from './components/CombatSimView';
+import { DungeonArchitectView } from './components/DungeonArchitectView';
 import { UnityExportView } from './components/UnityExportView';
 
-type TabKey = 'items' | 'skills' | 'enemies' | 'synergies' | 'simulator' | 'unity';
+type TabKey = 'items' | 'skills' | 'enemies' | 'synergies' | 'simulator' | 'dungeon' | 'unity';
 
 const STORAGE_KEY = 'unity_game_forge_project_v1';
 
@@ -117,6 +119,12 @@ export function App() {
             <BarChart3 size={15} /> Combat Lab
           </button>
           <button
+            className={`nav-tab ${tab === 'dungeon' ? 'active' : ''}`}
+            onClick={() => setTab('dungeon')}
+          >
+            <Compass size={15} /> Dungeon 3D
+          </button>
+          <button
             className={`nav-tab ${tab === 'unity' ? 'active' : ''}`}
             onClick={() => setTab('unity')}
           >
@@ -182,6 +190,7 @@ export function App() {
             onHeroChange={(heroPreset) => setProject({ ...project, heroPreset })}
           />
         )}
+        {tab === 'dungeon' && <DungeonArchitectView project={project} />}
         {tab === 'unity' && <UnityExportView project={project} />}
       </main>
     </div>

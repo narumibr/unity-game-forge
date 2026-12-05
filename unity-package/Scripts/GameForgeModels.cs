@@ -78,6 +78,51 @@ namespace GameForge
     }
 
     [Serializable]
+    public class DialogueChoiceData
+    {
+        public string id;
+        public string text;
+        public string nextNodeId;
+        public string requiredItemId;
+        public string grantItemId;
+        public int grantXp;
+        public string startQuestId;
+    }
+
+    [Serializable]
+    public class DialogueNodeData
+    {
+        public string id;
+        public string speaker;
+        public string text;
+        public List<DialogueChoiceData> choices = new List<DialogueChoiceData>();
+    }
+
+    [Serializable]
+    public class ForgeDialogueData
+    {
+        public string id;
+        public string title;
+        public string npcName;
+        public string startNodeId;
+        public List<DialogueNodeData> nodes = new List<DialogueNodeData>();
+    }
+
+    [Serializable]
+    public class ForgeQuestData
+    {
+        public string id;
+        public string title;
+        public string giverNpc;
+        public string description;
+        public string targetEnemyId;
+        public int targetCount;
+        public int rewardXp;
+        public int rewardGold;
+        public string rewardItemId;
+    }
+
+    [Serializable]
     public class ForgeProjectData
     {
         public string version;
@@ -86,6 +131,8 @@ namespace GameForge
         public List<ForgeSkillData> skills = new List<ForgeSkillData>();
         public List<ForgeEnemyData> enemies = new List<ForgeEnemyData>();
         public List<ForgeSynergyData> synergies = new List<ForgeSynergyData>();
+        public List<ForgeDialogueData> dialogues = new List<ForgeDialogueData>();
+        public List<ForgeQuestData> quests = new List<ForgeQuestData>();
     }
 
     [CreateAssetMenu(fileName = "GameForgeDatabase", menuName = "GameForge/Database")]
@@ -96,9 +143,13 @@ namespace GameForge
         public List<ForgeSkillData> skills = new List<ForgeSkillData>();
         public List<ForgeEnemyData> enemies = new List<ForgeEnemyData>();
         public List<ForgeSynergyData> synergies = new List<ForgeSynergyData>();
+        public List<ForgeDialogueData> dialogues = new List<ForgeDialogueData>();
+        public List<ForgeQuestData> quests = new List<ForgeQuestData>();
 
         public ForgeItemData GetItem(string id) => items.Find(x => x.id == id);
         public ForgeSkillData GetSkill(string id) => skills.Find(x => x.id == id);
         public ForgeEnemyData GetEnemy(string id) => enemies.Find(x => x.id == id);
+        public ForgeDialogueData GetDialogue(string id) => dialogues.Find(x => x.id == id);
+        public ForgeQuestData GetQuest(string id) => quests.Find(x => x.id == id);
     }
 }

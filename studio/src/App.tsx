@@ -9,6 +9,7 @@ import {
   Upload,
   RotateCcw,
   Compass,
+  MessageSquare,
 } from 'lucide-react';
 import { DEFAULT_PROJECT } from './data/defaultProject';
 import type { ForgeProject } from './types/forge';
@@ -18,9 +19,18 @@ import { EnemiesEditor } from './components/EnemiesEditor';
 import { SynergiesEditor } from './components/SynergiesEditor';
 import { CombatSimView } from './components/CombatSimView';
 import { DungeonArchitectView } from './components/DungeonArchitectView';
+import { DialogueQuestView } from './components/DialogueQuestView';
 import { UnityExportView } from './components/UnityExportView';
 
-type TabKey = 'items' | 'skills' | 'enemies' | 'synergies' | 'simulator' | 'dungeon' | 'unity';
+type TabKey =
+  | 'items'
+  | 'skills'
+  | 'enemies'
+  | 'synergies'
+  | 'simulator'
+  | 'dungeon'
+  | 'dialogue'
+  | 'unity';
 
 const STORAGE_KEY = 'unity_game_forge_project_v1';
 
@@ -125,6 +135,12 @@ export function App() {
             <Compass size={15} /> Dungeon 3D
           </button>
           <button
+            className={`nav-tab ${tab === 'dialogue' ? 'active' : ''}`}
+            onClick={() => setTab('dialogue')}
+          >
+            <MessageSquare size={15} /> Quests &amp; Dialogue
+          </button>
+          <button
             className={`nav-tab ${tab === 'unity' ? 'active' : ''}`}
             onClick={() => setTab('unity')}
           >
@@ -191,6 +207,13 @@ export function App() {
           />
         )}
         {tab === 'dungeon' && <DungeonArchitectView project={project} />}
+        {tab === 'dialogue' && (
+          <DialogueQuestView
+            project={project}
+            onUpdateDialogues={(dialogues) => setProject({ ...project, dialogues })}
+            onUpdateQuests={(quests) => setProject({ ...project, quests })}
+          />
+        )}
         {tab === 'unity' && <UnityExportView project={project} />}
       </main>
     </div>

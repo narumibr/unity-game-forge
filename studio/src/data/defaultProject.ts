@@ -218,4 +218,68 @@ export const DEFAULT_PROJECT: ForgeProject = {
     equippedItemIds: ['item_ember_blade', 'item_venom_fang', 'item_iron_bulwark'],
     skillIds: ['skill_flame_slash', 'skill_toxic_strike', 'skill_aegis_guard'],
   },
+  dialogues: [
+    {
+      id: 'dlg_elder_ash',
+      title: 'The Ashbound Warning',
+      npcName: 'Elder Varn',
+      startNodeId: 'node_intro',
+      nodes: [
+        {
+          id: 'node_intro',
+          speaker: 'Elder Varn',
+          text: 'The Cinder Warden blocks the lower vault. Have you come prepared, traveler?',
+          choices: [
+            {
+              id: 'ch_accept',
+              text: 'I will clear the vault and defeat the Warden.',
+              nextNodeId: 'node_quest_accepted',
+              startQuestId: 'quest_cinder_vault',
+            },
+            {
+              id: 'ch_ember',
+              text: '[Emberfang Blade] I already carry volcanic steel.',
+              nextNodeId: 'node_impressed',
+              requiredItemId: 'item_ember_blade',
+              grantXp: 50,
+            },
+            {
+              id: 'ch_leave',
+              text: 'Not yet. I will return later.',
+              nextNodeId: '',
+            },
+          ],
+        },
+        {
+          id: 'node_quest_accepted',
+          speaker: 'Elder Varn',
+          text: 'May the embers guide your blade. Slay the Cinder Warden and return to me.',
+          choices: [
+            { id: 'ch_done_1', text: 'Consider it done.', nextNodeId: '' },
+          ],
+        },
+        {
+          id: 'node_impressed',
+          speaker: 'Elder Varn',
+          text: 'By the old forge! That blade will serve you well against Malakor.',
+          choices: [
+            { id: 'ch_done_2', text: 'Thank you, Elder.', nextNodeId: '' },
+          ],
+        },
+      ],
+    },
+  ],
+  quests: [
+    {
+      id: 'quest_cinder_vault',
+      title: 'Purge the Cinder Vault',
+      giverNpc: 'Elder Varn',
+      description: 'Defeat the Cinder Warden guarding the lower dungeon.',
+      targetEnemyId: 'enemy_cinder_warden',
+      targetCount: 1,
+      rewardXp: 250,
+      rewardGold: 120,
+      rewardItemId: 'item_blood_chalice',
+    },
+  ],
 };

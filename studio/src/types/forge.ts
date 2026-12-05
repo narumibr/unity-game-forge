@@ -78,6 +78,43 @@ export interface HeroPreset {
   skillIds: string[];
 }
 
+export interface DialogueChoice {
+  id: string;
+  text: string;
+  nextNodeId: string; // empty string = end conversation
+  requiredItemId?: string;
+  grantItemId?: string;
+  grantXp?: number;
+  startQuestId?: string;
+}
+
+export interface DialogueNode {
+  id: string;
+  speaker: string;
+  text: string;
+  choices: DialogueChoice[];
+}
+
+export interface ForgeDialogue {
+  id: string;
+  title: string;
+  npcName: string;
+  startNodeId: string;
+  nodes: DialogueNode[];
+}
+
+export interface ForgeQuest {
+  id: string;
+  title: string;
+  giverNpc: string;
+  description: string;
+  targetEnemyId?: string;
+  targetCount: number;
+  rewardXp: number;
+  rewardGold: number;
+  rewardItemId?: string;
+}
+
 export interface ForgeProject {
   version: string;
   projectName: string;
@@ -87,4 +124,6 @@ export interface ForgeProject {
   enemies: ForgeEnemy[];
   synergies: ForgeSynergy[];
   heroPreset: HeroPreset;
+  dialogues?: ForgeDialogue[];
+  quests?: ForgeQuest[];
 }

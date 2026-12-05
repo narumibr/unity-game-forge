@@ -5,15 +5,16 @@ Plataforma **AI-First** para design, simulação e balanceamento de jogos **3D R
 
 ## Stack & Estrutura
 - **Studio Web (`studio/`):** Vite + React + TypeScript (`lucide-react`, `three`), persistência local (`localStorage`) + Import/Export JSON.
-- **Unity Bridge (`studio/src/engine/unityExport.ts` + `unity-package/`):** Gera `gameforge-data.json`, layouts de dungeon 3D e scripts C# (`GameForgeModels.cs`, `GameForgeImporter.cs`, `GameForgeCombat.cs`, `GameForgeDungeonBuilder.cs`) compatíveis com `ScriptableObject` na Unity.
+- **Unity Bridge (`studio/src/engine/unityExport.ts` + `unity-package/`):** Gera `gameforge-data.json`, layouts de dungeon 3D e scripts C# (`GameForgeModels.cs`, `GameForgeImporter.cs`, `GameForgeCombat.cs`, `GameForgeDungeonBuilder.cs`, `GameForgeDialogueRunner.cs`) compatíveis com `ScriptableObject` na Unity.
+- **Unity MCP (`unityMCP`):** Conectado ao Editor da Unity para inspeção de cena, criação de scripts e automação direta no projeto Unity.
 - **Comandos no Windows PowerShell:** usar `npm.cmd` (ex: `npm.cmd run dev`, `npm.cmd run build`), pois `npm.ps1` é bloqueado pela política de execução.
 
 ## Arquitetura do Studio (`studio/src/`)
-- `types/forge.ts`: Schemas (`ForgeItem`, `ForgeSkill`, `ForgeEnemy`, `ForgeSynergy`, `HeroPreset`, `ForgeProject`).
+- `types/forge.ts`: Schemas (`ForgeItem`, `ForgeSkill`, `ForgeEnemy`, `ForgeSynergy`, `HeroPreset`, `ForgeDialogue`, `ForgeQuest`, `ForgeProject`).
 - `data/defaultProject.ts`: Dataset inicial (*Ashbound Chronicles*).
 - `engine/combatSimulator.ts`: Motor Monte Carlo turno a turno (1v1 e Multi-Floor Run) com resolução de sinergias por tags, status e curva de mitigação por defesa.
 - `engine/dungeonGenerator.ts`: Gerador procedural com *seed* de salas (`Start`, `Combat`, `Treasure`, `Boss`), corredores e spawns de inimigos.
-- `components/`: `ItemsEditor.tsx`, `SkillsEditor.tsx`, `EnemiesEditor.tsx`, `SynergiesEditor.tsx`, `CombatSimView.tsx`, `DungeonArchitectView.tsx`, `UnityExportView.tsx`.
+- `components/`: `ItemsEditor.tsx`, `SkillsEditor.tsx`, `EnemiesEditor.tsx`, `SynergiesEditor.tsx`, `CombatSimView.tsx`, `DungeonArchitectView.tsx`, `DialogueQuestView.tsx`, `UnityExportView.tsx`.
 
 ## Regras de Desenvolvimento
 - Manter paridade matemática exata entre `combatSimulator.ts` (Studio) e `GameForgeCombat.cs` (Unity).

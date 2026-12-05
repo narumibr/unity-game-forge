@@ -41,6 +41,8 @@ namespace GameForge.Editor
             db.skills = data.skills;
             db.enemies = data.enemies;
             db.synergies = data.synergies;
+            db.dialogues = data.dialogues;
+            db.quests = data.quests;
 
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();

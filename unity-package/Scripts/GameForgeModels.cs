@@ -12,7 +12,7 @@ namespace GameForge
         public int defense;
         public int speed;
         public float critChance;
-        public float critMultiplier = 1.5f;
+        public float critMultiplier;
     }
 
     [Serializable]
@@ -72,9 +72,20 @@ namespace GameForge
         public string id;
         public string name;
         public List<string> requiredTags = new List<string>();
+        public int minCount;
         public StatBlock bonusStats = new StatBlock();
         public float bonusDamagePercent;
         public string description;
+    }
+
+    [Serializable]
+    public class HeroPresetData
+    {
+        public string name;
+        public int level = 1;
+        public StatBlock baseStats = new StatBlock();
+        public List<string> equippedItemIds = new List<string>();
+        public List<string> skillIds = new List<string>();
     }
 
     [Serializable]
@@ -127,10 +138,12 @@ namespace GameForge
     {
         public string version;
         public string projectName;
+        public string updatedAt;
         public List<ForgeItemData> items = new List<ForgeItemData>();
         public List<ForgeSkillData> skills = new List<ForgeSkillData>();
         public List<ForgeEnemyData> enemies = new List<ForgeEnemyData>();
         public List<ForgeSynergyData> synergies = new List<ForgeSynergyData>();
+        public HeroPresetData heroPreset = new HeroPresetData();
         public List<ForgeDialogueData> dialogues = new List<ForgeDialogueData>();
         public List<ForgeQuestData> quests = new List<ForgeQuestData>();
     }
@@ -139,10 +152,12 @@ namespace GameForge
     public class GameForgeDatabaseSO : ScriptableObject
     {
         public string projectName;
+        public string updatedAt;
         public List<ForgeItemData> items = new List<ForgeItemData>();
         public List<ForgeSkillData> skills = new List<ForgeSkillData>();
         public List<ForgeEnemyData> enemies = new List<ForgeEnemyData>();
         public List<ForgeSynergyData> synergies = new List<ForgeSynergyData>();
+        public HeroPresetData heroPreset = new HeroPresetData();
         public List<ForgeDialogueData> dialogues = new List<ForgeDialogueData>();
         public List<ForgeQuestData> quests = new List<ForgeQuestData>();
 

@@ -1,0 +1,448 @@
+{
+  "version": "1.0.0",
+  "projectName": "Ashbound Chronicles (Starter)",
+  "updatedAt": "2026-12-04T00:00:00.000Z",
+  "items": [
+    {
+      "id": "item_ember_blade",
+      "name": "Emberfang Blade",
+      "rarity": "Rare",
+      "slot": "Weapon",
+      "cost": 240,
+      "description": "Forged in volcanic ash. Ignites strikes with lingering heat.",
+      "tags": [
+        "Fire",
+        "Melee",
+        "Crit"
+      ],
+      "stats": {
+        "hp": 0,
+        "attack": 18,
+        "defense": 0,
+        "speed": 0,
+        "critChance": 0.1,
+        "critMultiplier": 0.25
+      }
+    },
+    {
+      "id": "item_venom_fang",
+      "name": "Vipertooth Dagger",
+      "rarity": "Uncommon",
+      "slot": "Relic",
+      "cost": 160,
+      "description": "Coated in abyssal toxin. Pairs well with elemental builds.",
+      "tags": [
+        "Poison",
+        "Crit",
+        "Agile"
+      ],
+      "stats": {
+        "hp": 0,
+        "attack": 9,
+        "defense": 0,
+        "speed": 6,
+        "critChance": 0.08,
+        "critMultiplier": 0
+      }
+    },
+    {
+      "id": "item_iron_bulwark",
+      "name": "Obsidian Plate",
+      "rarity": "Rare",
+      "slot": "Armor",
+      "cost": 280,
+      "description": "Heavy dark-stone armor built for deep dungeon runs.",
+      "tags": [
+        "Armor",
+        "Tank"
+      ],
+      "stats": {
+        "hp": 85,
+        "attack": 0,
+        "defense": 14,
+        "speed": -2,
+        "critChance": 0,
+        "critMultiplier": 0
+      }
+    },
+    {
+      "id": "item_blood_chalice",
+      "name": "Crimson Chalice",
+      "rarity": "Epic",
+      "slot": "Relic",
+      "cost": 420,
+      "description": "Drains vitality from fallen foes on every strike.",
+      "tags": [
+        "Vampiric",
+        "Fire"
+      ],
+      "stats": {
+        "hp": 30,
+        "attack": 10,
+        "defense": 0,
+        "speed": 0,
+        "critChance": 0,
+        "critMultiplier": 0
+      }
+    },
+    {
+      "id": "item_rusty_sword",
+      "name": "Traveler Shortblade",
+      "rarity": "Common",
+      "slot": "Weapon",
+      "cost": 60,
+      "description": "Reliable iron blade for early floors.",
+      "tags": [
+        "Melee"
+      ],
+      "stats": {
+        "hp": 0,
+        "attack": 8,
+        "defense": 0,
+        "speed": 0,
+        "critChance": 0,
+        "critMultiplier": 0
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill_flame_slash",
+      "name": "Flame Slash",
+      "type": "Active",
+      "damageMultiplier": 1.45,
+      "cooldown": 2,
+      "manaCost": 10,
+      "statusEffect": "Burn",
+      "statusPower": 10,
+      "statusDuration": 3,
+      "tags": [
+        "Fire",
+        "Melee"
+      ],
+      "description": "Cleaves the target with fire, applying Burn for 3 turns."
+    },
+    {
+      "id": "skill_toxic_strike",
+      "name": "Toxic Lunge",
+      "type": "Active",
+      "damageMultiplier": 1.2,
+      "cooldown": 2,
+      "manaCost": 8,
+      "statusEffect": "Poison",
+      "statusPower": 9,
+      "statusDuration": 4,
+      "tags": [
+        "Poison",
+        "Agile"
+      ],
+      "description": "Quick lunge that inflicts stacking Poison."
+    },
+    {
+      "id": "skill_aegis_guard",
+      "name": "Aegis Ward",
+      "type": "Active",
+      "damageMultiplier": 0.5,
+      "cooldown": 3,
+      "manaCost": 12,
+      "statusEffect": "Shield",
+      "statusPower": 35,
+      "statusDuration": 2,
+      "tags": [
+        "Armor",
+        "Tank"
+      ],
+      "description": "Strikes lightly and raises a 35 HP barrier."
+    },
+    {
+      "id": "skill_blood_reap",
+      "name": "Crimson Reap",
+      "type": "Ultimate",
+      "damageMultiplier": 2.1,
+      "cooldown": 4,
+      "manaCost": 20,
+      "statusEffect": "Lifesteal",
+      "statusPower": 40,
+      "statusDuration": 1,
+      "tags": [
+        "Vampiric",
+        "Melee"
+      ],
+      "description": "Devastating strike that heals for 40% of damage dealt."
+    }
+  ],
+  "enemies": [
+    {
+      "id": "enemy_ash_goblin",
+      "name": "Ash Goblin Raider",
+      "tier": "Minion",
+      "level": 2,
+      "xpReward": 45,
+      "goldReward": 22,
+      "stats": {
+        "hp": 95,
+        "attack": 14,
+        "defense": 4,
+        "speed": 12,
+        "critChance": 0.08,
+        "critMultiplier": 1.5
+      },
+      "skillIds": [
+        "skill_toxic_strike"
+      ],
+      "lootTable": [
+        {
+          "itemId": "item_rusty_sword",
+          "dropChance": 0.35
+        },
+        {
+          "itemId": "item_venom_fang",
+          "dropChance": 0.12
+        }
+      ],
+      "tags": [
+        "Goblin",
+        "Poison"
+      ]
+    },
+    {
+      "id": "enemy_cinder_warden",
+      "name": "Cinder Warden",
+      "tier": "Elite",
+      "level": 5,
+      "xpReward": 140,
+      "goldReward": 75,
+      "stats": {
+        "hp": 210,
+        "attack": 22,
+        "defense": 12,
+        "speed": 9,
+        "critChance": 0.12,
+        "critMultiplier": 1.65
+      },
+      "skillIds": [
+        "skill_flame_slash",
+        "skill_aegis_guard"
+      ],
+      "lootTable": [
+        {
+          "itemId": "item_ember_blade",
+          "dropChance": 0.25
+        },
+        {
+          "itemId": "item_iron_bulwark",
+          "dropChance": 0.2
+        }
+      ],
+      "tags": [
+        "Fire",
+        "Construct"
+      ]
+    },
+    {
+      "id": "enemy_malakor_boss",
+      "name": "Malakor, The Hollow King",
+      "tier": "Boss",
+      "level": 8,
+      "xpReward": 500,
+      "goldReward": 300,
+      "stats": {
+        "hp": 420,
+        "attack": 30,
+        "defense": 15,
+        "speed": 11,
+        "critChance": 0.18,
+        "critMultiplier": 1.85
+      },
+      "skillIds": [
+        "skill_flame_slash",
+        "skill_blood_reap"
+      ],
+      "lootTable": [
+        {
+          "itemId": "item_blood_chalice",
+          "dropChance": 0.65
+        },
+        {
+          "itemId": "item_ember_blade",
+          "dropChance": 0.45
+        }
+      ],
+      "tags": [
+        "Boss",
+        "Undead",
+        "Vampiric"
+      ]
+    }
+  ],
+  "synergies": [
+    {
+      "id": "syn_toxic_ignition",
+      "name": "Toxic Ignition",
+      "requiredTags": [
+        "Fire",
+        "Poison"
+      ],
+      "minCount": 0,
+      "bonusStats": {
+        "hp": 0,
+        "attack": 8,
+        "defense": 0,
+        "speed": 0,
+        "critChance": 0.08,
+        "critMultiplier": 0
+      },
+      "bonusDamagePercent": 20,
+      "description": "Combining Fire and Poison triggers volatile blasts (+20% damage & +8 ATK)."
+    },
+    {
+      "id": "syn_crimson_fury",
+      "name": "Crimson Fury",
+      "requiredTags": [
+        "Fire",
+        "Vampiric"
+      ],
+      "minCount": 0,
+      "bonusStats": {
+        "hp": 40,
+        "attack": 0,
+        "defense": 0,
+        "speed": 0,
+        "critChance": 0,
+        "critMultiplier": 0.25
+      },
+      "bonusDamagePercent": 15,
+      "description": "Blood & Flame fuel each other (+15% damage, +40 HP, +25% Crit Mult)."
+    },
+    {
+      "id": "syn_juggernaut",
+      "name": "Iron Juggernaut",
+      "requiredTags": [
+        "Armor",
+        "Melee"
+      ],
+      "minCount": 0,
+      "bonusStats": {
+        "hp": 50,
+        "attack": 0,
+        "defense": 8,
+        "speed": 0,
+        "critChance": 0,
+        "critMultiplier": 0
+      },
+      "bonusDamagePercent": 10,
+      "description": "Heavy frontline mastery (+50 HP, +8 DEF, +10% damage)."
+    }
+  ],
+  "heroPreset": {
+    "name": "Vanguard Hero",
+    "level": 5,
+    "baseStats": {
+      "hp": 160,
+      "attack": 16,
+      "defense": 8,
+      "speed": 11,
+      "critChance": 0.1,
+      "critMultiplier": 1.6
+    },
+    "equippedItemIds": [
+      "item_ember_blade",
+      "item_venom_fang",
+      "item_iron_bulwark"
+    ],
+    "skillIds": [
+      "skill_flame_slash",
+      "skill_toxic_strike",
+      "skill_aegis_guard"
+    ]
+  },
+  "dialogues": [
+    {
+      "id": "dlg_elder_ash",
+      "title": "The Ashbound Warning",
+      "npcName": "Elder Varn",
+      "startNodeId": "node_intro",
+      "nodes": [
+        {
+          "id": "node_intro",
+          "speaker": "Elder Varn",
+          "text": "The Cinder Warden blocks the lower vault. Have you come prepared, traveler?",
+          "choices": [
+            {
+              "id": "ch_accept",
+              "text": "I will clear the vault and defeat the Warden.",
+              "nextNodeId": "node_quest_accepted",
+              "requiredItemId": "",
+              "grantItemId": "",
+              "grantXp": 0,
+              "startQuestId": "quest_cinder_vault"
+            },
+            {
+              "id": "ch_ember",
+              "text": "[Emberfang Blade] I already carry volcanic steel.",
+              "nextNodeId": "node_impressed",
+              "requiredItemId": "item_ember_blade",
+              "grantItemId": "",
+              "grantXp": 50,
+              "startQuestId": ""
+            },
+            {
+              "id": "ch_leave",
+              "text": "Not yet. I will return later.",
+              "nextNodeId": "",
+              "requiredItemId": "",
+              "grantItemId": "",
+              "grantXp": 0,
+              "startQuestId": ""
+            }
+          ]
+        },
+        {
+          "id": "node_quest_accepted",
+          "speaker": "Elder Varn",
+          "text": "May the embers guide your blade. Slay the Cinder Warden and return to me.",
+          "choices": [
+            {
+              "id": "ch_done_1",
+              "text": "Consider it done.",
+              "nextNodeId": "",
+              "requiredItemId": "",
+              "grantItemId": "",
+              "grantXp": 0,
+              "startQuestId": ""
+            }
+          ]
+        },
+        {
+          "id": "node_impressed",
+          "speaker": "Elder Varn",
+          "text": "By the old forge! That blade will serve you well against Malakor.",
+          "choices": [
+            {
+              "id": "ch_done_2",
+              "text": "Thank you, Elder.",
+              "nextNodeId": "",
+              "requiredItemId": "",
+              "grantItemId": "",
+              "grantXp": 0,
+              "startQuestId": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest_cinder_vault",
+      "title": "Purge the Cinder Vault",
+      "giverNpc": "Elder Varn",
+      "description": "Defeat the Cinder Warden guarding the lower dungeon.",
+      "targetEnemyId": "enemy_cinder_warden",
+      "targetCount": 1,
+      "rewardXp": 250,
+      "rewardGold": 120,
+      "rewardItemId": "item_blood_chalice"
+    }
+  ]
+}

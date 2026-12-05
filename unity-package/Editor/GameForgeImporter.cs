@@ -37,10 +37,12 @@ namespace GameForge.Editor
             }
 
             db.projectName = data.projectName;
+            db.updatedAt = data.updatedAt;
             db.items = data.items;
             db.skills = data.skills;
             db.enemies = data.enemies;
             db.synergies = data.synergies;
+            db.heroPreset = data.heroPreset;
             db.dialogues = data.dialogues;
             db.quests = data.quests;
 
@@ -48,7 +50,7 @@ namespace GameForge.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log($"[GameForge] Imported '{db.projectName}': {db.items.Count} items, {db.skills.Count} skills, {db.enemies.Count} enemies, {db.synergies.Count} synergies.");
+            Debug.Log($"[GameForge] Imported '{db.projectName}' (hero: {db.heroPreset?.name}): {db.items.Count} items, {db.skills.Count} skills, {db.enemies.Count} enemies, {db.synergies.Count} synergies, {db.dialogues.Count} dialogues, {db.quests.Count} quests.");
         }
     }
 }

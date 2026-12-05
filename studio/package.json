@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "export:unity": "node --experimental-strip-types scripts/export-unity.ts",
     "lint": "oxlint",
     "preview": "vite preview"
   },

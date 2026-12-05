@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GameForge
+{
+    [Serializable]
+    public class StatBlock
+    {
+        public int hp;
+        public int attack;
+        public int defense;
+        public int speed;
+        public float critChance;
+        public float critMultiplier = 1.5f;
+    }
+
+    [Serializable]
+    public class LootDropData
+    {
+        public string itemId;
+        public float dropChance;
+    }
+
+    [Serializable]
+    public class ForgeItemData
+    {
+        public string id;
+        public string name;
+        public string rarity;
+        public string slot;
+        public int cost;
+        public string description;
+        public List<string> tags = new List<string>();
+        public StatBlock stats = new StatBlock();
+    }
+
+    [Serializable]
+    public class ForgeSkillData
+    {
+        public string id;
+        public string name;
+        public string type;
+        public float damageMultiplier = 1f;
+        public int cooldown;
+        public int manaCost;
+        public string statusEffect;
+        public int statusPower;
+        public int statusDuration;
+        public List<string> tags = new List<string>();
+        public string description;
+    }
+
+    [Serializable]
+    public class ForgeEnemyData
+    {
+        public string id;
+        public string name;
+        public string tier;
+        public int level;
+        public int xpReward;
+        public int goldReward;
+        public StatBlock stats = new StatBlock();
+        public List<string> skillIds = new List<string>();
+        public List<LootDropData> lootTable = new List<LootDropData>();
+        public List<string> tags = new List<string>();
+    }
+
+    [Serializable]
+    public class ForgeSynergyData
+    {
+        public string id;
+        public string name;
+        public List<string> requiredTags = new List<string>();
+        public StatBlock bonusStats = new StatBlock();
+        public float bonusDamagePercent;
+        public string description;
+    }
+
+    [Serializable]
+    public class ForgeProjectData
+    {
+        public string version;
+        public string projectName;
+        public List<ForgeItemData> items = new List<ForgeItemData>();
+        public List<ForgeSkillData> skills = new List<ForgeSkillData>();
+        public List<ForgeEnemyData> enemies = new List<ForgeEnemyData>();
+        public List<ForgeSynergyData> synergies = new List<ForgeSynergyData>();
+    }
+
+    [CreateAssetMenu(fileName = "GameForgeDatabase", menuName = "GameForge/Database")]
+    public class GameForgeDatabaseSO : ScriptableObject
+    {
+        public string projectName;
+        public List<ForgeItemData> items = new List<ForgeItemData>();
+        public List<ForgeSkillData> skills = new List<ForgeSkillData>();
+        public List<ForgeEnemyData> enemies = new List<ForgeEnemyData>();
+        public List<ForgeSynergyData> synergies = new List<ForgeSynergyData>();
+
+        public ForgeItemData GetItem(string id) => items.Find(x => x.id == id);
+        public ForgeSkillData GetSkill(string id) => skills.Find(x => x.id == id);
+        public ForgeEnemyData GetEnemy(string id) => enemies.Find(x => x.id == id);
+    }
+}

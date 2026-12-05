@@ -12,11 +12,11 @@ Plataforma **AI-First** para design, simulação e balanceamento de jogos **3D R
 - **Comandos no Windows PowerShell:** usar `npm.cmd` (ex: `npm.cmd run dev`, `npm.cmd run build`, `npm.cmd run export:unity`), pois `npm.ps1` é bloqueado pela política de execução.
 
 ## Arquitetura do Studio (`studio/src/`)
-- `types/forge.ts`: Schemas (`ForgeItem`, `ForgeSkill`, `ForgeEnemy`, `ForgeSynergy`, `HeroPreset`, `ForgeDialogue`, `ForgeQuest`, `ForgeProject`).
+- `types/forge.ts`: Schemas (`ForgeItem`, `ForgeSkill`, `ForgeEnemy`, `ForgeSynergy`, `HeroPreset`, `ForgeDialogue`, `ForgeQuest`, `ForgeUiLayout`, `ForgeProject`).
 - `data/defaultProject.ts`: Dataset inicial (*Ashbound Chronicles*).
 - `engine/combatSimulator.ts`: Motor Monte Carlo turno a turno (1v1 e Multi-Floor Run) com resolução de sinergias por tags, status e curva de mitigação por defesa.
 - `engine/dungeonGenerator.ts`: Gerador procedural com *seed* de salas (`Start`, `Combat`, `Treasure`, `Boss`), corredores e spawns de inimigos.
-- `components/`: `ItemsEditor.tsx`, `SkillsEditor.tsx`, `EnemiesEditor.tsx`, `SynergiesEditor.tsx`, `CombatSimView.tsx`, `DungeonArchitectView.tsx`, `DialogueQuestView.tsx`, `UnityExportView.tsx`.
+- `components/`: `ItemsEditor.tsx`, `SkillsEditor.tsx`, `EnemiesEditor.tsx`, `SynergiesEditor.tsx`, `CombatSimView.tsx`, `DungeonArchitectView.tsx`, `DialogueQuestView.tsx`, `UiLayoutForgeView.tsx`, `UnityExportView.tsx`.
 
 ## Regras de Desenvolvimento
 - Manter paridade matemática exata entre `combatSimulator.ts` (Studio) e `GameForgeCombat.cs` (Unity).

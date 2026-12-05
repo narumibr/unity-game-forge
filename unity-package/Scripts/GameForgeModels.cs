@@ -134,6 +134,27 @@ namespace GameForge
     }
 
     [Serializable]
+    public class UiPanelLayoutData
+    {
+        public string anchor = "bottom-center";
+        public float offsetX;
+        public float offsetY = 14f;
+        public float width = 760f;
+        public float height = 195f;
+    }
+
+    [Serializable]
+    public class ForgeUiLayoutData
+    {
+        public string presetName = "Bottom Tactical Dock";
+        public string accentColor = "#f5d15c";
+        public float panelOpacity = 0.92f;
+        public UiPanelLayoutData hudPanel = new UiPanelLayoutData { anchor = "top-left", offsetX = 14f, offsetY = 14f, width = 410f, height = 158f };
+        public UiPanelLayoutData combatBar = new UiPanelLayoutData { anchor = "bottom-center", offsetX = 0f, offsetY = 14f, width = 760f, height = 195f };
+        public UiPanelLayoutData dialogueBox = new UiPanelLayoutData { anchor = "bottom-center", offsetX = 0f, offsetY = 18f, width = 600f, height = 240f };
+    }
+
+    [Serializable]
     public class ForgeProjectData
     {
         public string version;
@@ -146,6 +167,7 @@ namespace GameForge
         public HeroPresetData heroPreset = new HeroPresetData();
         public List<ForgeDialogueData> dialogues = new List<ForgeDialogueData>();
         public List<ForgeQuestData> quests = new List<ForgeQuestData>();
+        public ForgeUiLayoutData uiLayout = new ForgeUiLayoutData();
     }
 
     [CreateAssetMenu(fileName = "GameForgeDatabase", menuName = "GameForge/Database")]
@@ -160,6 +182,7 @@ namespace GameForge
         public HeroPresetData heroPreset = new HeroPresetData();
         public List<ForgeDialogueData> dialogues = new List<ForgeDialogueData>();
         public List<ForgeQuestData> quests = new List<ForgeQuestData>();
+        public ForgeUiLayoutData uiLayout = new ForgeUiLayoutData();
 
         public ForgeItemData GetItem(string id) => items.Find(x => x.id == id);
         public ForgeSkillData GetSkill(string id) => skills.Find(x => x.id == id);

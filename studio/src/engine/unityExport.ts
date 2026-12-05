@@ -112,6 +112,14 @@ export function normalizeForUnity(project: ForgeProject, updatedAtOverride?: str
       rewardGold: q.rewardGold ?? 0,
       rewardItemId: q.rewardItemId ?? '',
     })),
+    uiLayout: project.uiLayout ?? {
+      presetName: 'Bottom Tactical Dock',
+      accentColor: '#f5d15c',
+      panelOpacity: 0.92,
+      hudPanel: { anchor: 'top-left', offsetX: 14, offsetY: 14, width: 410, height: 158 },
+      combatBar: { anchor: 'bottom-center', offsetX: 0, offsetY: 14, width: 760, height: 195 },
+      dialogueBox: { anchor: 'bottom-center', offsetX: 0, offsetY: 18, width: 600, height: 240 },
+    },
   };
 }
 

@@ -115,6 +115,31 @@ export interface ForgeQuest {
   rewardItemId?: string;
 }
 
+export type UiAnchor =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-center'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'center';
+
+export interface UiPanelLayout {
+  anchor: UiAnchor;
+  offsetX: number;
+  offsetY: number;
+  width: number;
+  height: number;
+}
+
+export interface ForgeUiLayout {
+  presetName: string;
+  accentColor: string;
+  panelOpacity: number;
+  hudPanel: UiPanelLayout;
+  combatBar: UiPanelLayout;
+  dialogueBox: UiPanelLayout;
+}
+
 export interface ForgeProject {
   version: string;
   projectName: string;
@@ -126,4 +151,5 @@ export interface ForgeProject {
   heroPreset: HeroPreset;
   dialogues?: ForgeDialogue[];
   quests?: ForgeQuest[];
+  uiLayout?: ForgeUiLayout;
 }

@@ -603,23 +603,42 @@ namespace GameForge
             }
         }
 
+        private float _appliedOpacity = -1f;
+        private string _appliedAccent = "";
+
         private void EnsureGuiStyles()
         {
-            if (_boxStyle != null) return;
+            ForgeUiLayoutData layout = database != null ? database.uiLayout : null;
+            float targetOpacity = layout != null && layout.panelOpacity > 0.1f ? Mathf.Clamp(layout.panelOpacity, 0.5f, 0.98f) : 0.92f;
+            string targetAccent = layout != null && !string.IsNullOrEmpty(layout.accentColor) ? layout.accentColor : "#f5d15c";
 
-            _darkTex = MakeSolidTex(new Color(0.08f, 0.10f, 0.15f, 0.93f));
-            _cardTex = MakeSolidTex(new Color(0.13f, 0.17f, 0.25f, 0.95f));
+            if (_boxStyle != null && Mathf.Approximately(_appliedOpacity, targetOpacity) && _appliedAccent == targetAccent)
+            {
+                return;
+            }
+
+            _appliedOpacity = targetOpacity;
+            _appliedAccent = targetAccent;
+
+            Color accentColor = new Color(0.96f, 0.82f, 0.36f);
+            if (ColorUtility.TryParseHtmlString(targetAccent, out Color parsed))
+            {
+                accentColor = parsed;
+            }
+
+            _darkTex = MakeSolidTex(new Color(0.08f, 0.10f, 0.15f, targetOpacity));
+            _cardTex = MakeSolidTex(new Color(0.13f, 0.17f, 0.25f, Mathf.Min(0.98f, targetOpacity + 0.03f)));
 
             _boxStyle = new GUIStyle(GUI.skin.box)
             {
                 normal = { background = _darkTex, textColor = Color.white },
-                padding = new RectOffset(12, 12, 10, 10),
+                padding = new RectOffset(12, 12, 8, 8),
             };
             _headerStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 15,
+                fontSize = 14,
                 fontStyle = FontStyle.Bold,
-                normal = { textColor = new Color(0.96f, 0.82f, 0.36f) },
+                normal = { textColor = accentColor },
             };
             _labelStyle = new GUIStyle(GUI.skin.label)
             {
@@ -632,6 +651,49 @@ namespace GameForge
                 fontSize = 12,
                 fontStyle = FontStyle.Bold,
             };
+        }
+
+        private static Rect ResolvePanelRect(UiPanelLayoutData panel, float fallbackW, float fallbackH, string fallbackAnchor, float fallbackOffX, float fallbackOffY)
+        {
+            string anchor = panel != null && !string.IsNullOrEmpty(panel.anchor) ? panel.anchor : fallbackAnchor;
+            float w = panel != null && panel.width > 50f ? panel.width : fallbackW;
+            float h = panel != null && panel.height > 50f ? panel.height : fallbackH;
+            float ox = panel != null ? panel.offsetX : fallbackOffX;
+            float oy = panel != null ? panel.offsetY : fallbackOffY;
+
+            w = Mathf.Min(w, Screen.width - 24f);
+            h = Mathf.Min(h, Screen.height - 24f);
+
+            float x = 0f;
+            float y = 0f;
+            switch (anchor)
+            {
+                case "top-left":
+                    x = ox;
+                    y = oy;
+                    break;
+                case "top-right":
+                    x = Screen.width - w - ox;
+                    y = oy;
+                    break;
+                case "bottom-left":
+                    x = ox;
+                    y = Screen.height - h - oy;
+                    break;
+                case "bottom-right":
+                    x = Screen.width - w - ox;
+                    y = Screen.height - h - oy;
+                    break;
+                case "bottom-center":
+                    x = (Screen.width - w) * 0.5f + ox;
+                    y = Screen.height - h - oy;
+                    break;
+                default: // "center"
+                    x = (Screen.width - w) * 0.5f + ox;
+                    y = (Screen.height - h) * 0.5f + oy;
+                    break;
+            }
+            return new Rect(x, y, w, h);
         }
 
         private static Texture2D MakeSolidTex(Color col)
@@ -647,8 +709,11 @@ namespace GameForge
             if (database == null || HeroBuild == null) return;
             EnsureGuiStyles();
 
-            // Top-left Exploration & Build HUD
-            GUILayout.BeginArea(new Rect(14, 14, 410, 165), _boxStyle);
+            ForgeUiLayoutData uiLayout = database.uiLayout;
+            Rect hudRect = ResolvePanelRect(uiLayout?.hudPanel, 410f, 158f, "top-left", 14f, 14f);
+
+            // Exploration & Build HUD
+            GUILayout.BeginArea(hudRect, _boxStyle);
             GUILayout.Label($"{database.heroPreset.name} (Lv.{database.heroPreset.level}) — HP: {CurrentHp}/{MaxHp}", _headerStyle);
             GUILayout.Label(
                 $"ATK {HeroBuild.stats.attack}  |  DEF {HeroBuild.stats.defense}  |  SPD {HeroBuild.stats.speed}  |  CRIT {HeroBuild.stats.critChance * 100f:0}% ({HeroBuild.stats.critMultiplier:0.00}x)",
@@ -689,25 +754,24 @@ namespace GameForge
 
         private void DrawCombatModal()
         {
-            float w = Mathf.Min(680f, Screen.width - 32f);
-            float h = Mathf.Min(430f, Screen.height - 32f);
-            Rect modalRect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
+            ForgeUiLayoutData uiLayout = database != null ? database.uiLayout : null;
+            Rect dockRect = ResolvePanelRect(uiLayout?.combatBar, 760f, 195f, "bottom-center", 0f, 14f);
 
-            GUILayout.BeginArea(modalRect, _boxStyle);
+            GUILayout.BeginArea(dockRect, _boxStyle);
+            GUILayout.BeginHorizontal();
             GUILayout.Label(
-                $"TACTICAL COMBAT — Turn {ActiveCombat.Turn}  ({ActiveCombat.EnemyData.tier}: {ActiveCombat.Enemy.name})",
+                $"TACTICAL COMBAT — Turn {ActiveCombat.Turn} ({ActiveCombat.EnemyData.tier}: {ActiveCombat.Enemy.name})",
                 _headerStyle
             );
-            GUILayout.Space(4);
-
-            // Fighter status row
-            GUILayout.BeginHorizontal();
-            DrawCombatantCard(ActiveCombat.Hero, isHero: true, w * 0.47f);
             GUILayout.FlexibleSpace();
-            DrawCombatantCard(ActiveCombat.Enemy, isHero: false, w * 0.47f);
+            string heroShield = ActiveCombat.Hero.shield > 0 ? $" [+{ActiveCombat.Hero.shield}]" : "";
+            string enemyShield = ActiveCombat.Enemy.shield > 0 ? $" [+{ActiveCombat.Enemy.shield}]" : "";
+            GUILayout.Label(
+                $"Hero {ActiveCombat.Hero.hp}/{ActiveCombat.Hero.maxHp}{heroShield}  vs  {ActiveCombat.Enemy.name} {ActiveCombat.Enemy.hp}/{ActiveCombat.Enemy.maxHp}{enemyShield}",
+                _labelStyle
+            );
             GUILayout.EndHorizontal();
-
-            GUILayout.Space(8);
+            GUILayout.Space(4);
 
             // Action buttons
             if (!ActiveCombat.IsFinished)
@@ -721,17 +785,17 @@ namespace GameForge
                     string label = cd > 0
                         ? $"[{i + 1}] {sk.name} (CD:{cd})"
                         : $"[{i + 1}] {sk.name} ({sk.damageMultiplier:0.0#}x)";
-                    if (GUILayout.Button(label, _buttonStyle, GUILayout.Height(32)))
+                    if (GUILayout.Button(label, _buttonStyle, GUILayout.Height(30)))
                     {
                         ExecutePlayerSkill(i);
                     }
                 }
                 GUI.enabled = true;
-                if (GUILayout.Button("[Space] Basic (1x)", _buttonStyle, GUILayout.Height(32)))
+                if (GUILayout.Button("[Space] Basic (1x)", _buttonStyle, GUILayout.Height(30)))
                 {
                     ExecutePlayerSkill(-1);
                 }
-                if (GUILayout.Button("[Q] Auto", _buttonStyle, GUILayout.Height(32)))
+                if (GUILayout.Button("[Q] Auto", _buttonStyle, GUILayout.Height(30)))
                 {
                     ExecuteAutoTurn();
                 }
@@ -742,7 +806,7 @@ namespace GameForge
                 GUILayout.BeginHorizontal();
                 if (ActiveCombat.HeroWon)
                 {
-                    if (GUILayout.Button("[Space] Continue Exploring", _buttonStyle, GUILayout.Height(34)))
+                    if (GUILayout.Button("[Space] Continue Exploring", _buttonStyle, GUILayout.Height(32)))
                     {
                         CloseFinishedCombatModal();
                         GUILayout.EndArea();
@@ -751,7 +815,7 @@ namespace GameForge
                 }
                 else
                 {
-                    if (GUILayout.Button("[R] Restart Run", _buttonStyle, GUILayout.Height(34)))
+                    if (GUILayout.Button("[R] Restart Run", _buttonStyle, GUILayout.Height(32)))
                     {
                         InitializeRun();
                         GUILayout.EndArea();
@@ -767,9 +831,8 @@ namespace GameForge
                 return;
             }
 
-            GUILayout.Space(8);
-            GUILayout.Label("Combat Log:", _headerStyle);
-            int startIdx = Mathf.Max(0, ActiveCombat.Log.Count - 6);
+            GUILayout.Space(4);
+            int startIdx = Mathf.Max(0, ActiveCombat.Log.Count - 3);
             for (int i = startIdx; i < ActiveCombat.Log.Count; i++)
             {
                 GUILayout.Label(ActiveCombat.Log[i], _labelStyle);
@@ -777,29 +840,11 @@ namespace GameForge
             GUILayout.EndArea();
         }
 
-        private void DrawCombatantCard(CombatantRuntime c, bool isHero, float width)
-        {
-            var cardStyle = new GUIStyle(_boxStyle) { normal = { background = _cardTex } };
-            GUILayout.BeginVertical(cardStyle, GUILayout.Width(width));
-            GUILayout.Label($"{(isHero ? "HERO" : "ENEMY")}: {c.name}", _headerStyle);
-            string shieldTxt = c.shield > 0 ? $"  [+{c.shield} Shield]" : "";
-            GUILayout.Label($"HP: {c.hp} / {c.maxHp}{shieldTxt}", _labelStyle);
-
-            var statuses = new List<string>();
-            if (c.burnTurns > 0) statuses.Add($"Burn({c.burnTurns}t)");
-            if (c.poisonTurns > 0) statuses.Add($"Poison({c.poisonTurns}t)");
-            if (c.stunned) statuses.Add("Stunned");
-            string statusLine = statuses.Count > 0 ? string.Join(", ", statuses) : "Normal";
-            GUILayout.Label($"ATK {c.attack} | DEF {c.defense} | SPD {c.speed} | Status: {statusLine}", _labelStyle);
-            GUILayout.EndVertical();
-        }
-
         private void DrawDialogueModal()
         {
             if (ActiveDialogueNode == null) return;
-            float w = Mathf.Min(600f, Screen.width - 32f);
-            float h = Mathf.Min(300f, Screen.height - 32f);
-            Rect modalRect = new Rect((Screen.width - w) * 0.5f, Screen.height - h - 24f, w, h);
+            ForgeUiLayoutData uiLayout = database != null ? database.uiLayout : null;
+            Rect modalRect = ResolvePanelRect(uiLayout?.dialogueBox, 600f, 240f, "bottom-center", 0f, 18f);
 
             GUILayout.BeginArea(modalRect, _boxStyle);
             string speaker = !string.IsNullOrEmpty(ActiveDialogueNode.speaker)

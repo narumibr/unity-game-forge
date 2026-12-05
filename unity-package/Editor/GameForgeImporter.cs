@@ -66,6 +66,7 @@ namespace GameForge.Editor
             db.heroPreset = data.heroPreset;
             db.dialogues = data.dialogues;
             db.quests = data.quests;
+            db.uiLayout = data.uiLayout ?? new ForgeUiLayoutData();
 
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();

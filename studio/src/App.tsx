@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Compass,
   MessageSquare,
+  Layout,
 } from 'lucide-react';
 import { DEFAULT_PROJECT } from './data/defaultProject';
 import type { ForgeProject } from './types/forge';
@@ -20,6 +21,7 @@ import { SynergiesEditor } from './components/SynergiesEditor';
 import { CombatSimView } from './components/CombatSimView';
 import { DungeonArchitectView } from './components/DungeonArchitectView';
 import { DialogueQuestView } from './components/DialogueQuestView';
+import { UiLayoutForgeView } from './components/UiLayoutForgeView';
 import { UnityExportView } from './components/UnityExportView';
 
 type TabKey =
@@ -30,6 +32,7 @@ type TabKey =
   | 'simulator'
   | 'dungeon'
   | 'dialogue'
+  | 'uilayout'
   | 'unity';
 
 const STORAGE_KEY = 'unity_game_forge_project_v1';
@@ -141,6 +144,12 @@ export function App() {
             <MessageSquare size={15} /> Quests &amp; Dialogue
           </button>
           <button
+            className={`nav-tab ${tab === 'uilayout' ? 'active' : ''}`}
+            onClick={() => setTab('uilayout')}
+          >
+            <Layout size={15} /> UI Layout
+          </button>
+          <button
             className={`nav-tab ${tab === 'unity' ? 'active' : ''}`}
             onClick={() => setTab('unity')}
           >
@@ -212,6 +221,12 @@ export function App() {
             project={project}
             onUpdateDialogues={(dialogues) => setProject({ ...project, dialogues })}
             onUpdateQuests={(quests) => setProject({ ...project, quests })}
+          />
+        )}
+        {tab === 'uilayout' && (
+          <UiLayoutForgeView
+            project={project}
+            onUpdateUiLayout={(uiLayout) => setProject({ ...project, uiLayout })}
           />
         )}
         {tab === 'unity' && <UnityExportView project={project} />}

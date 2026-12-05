@@ -1,21 +1,24 @@
 # STATUS — Unity Game Forge
 
 ## Estado Atual
-- **Fase:** v1.6 (Fonte Única de C# na Aba Unity Bridge via `?raw`) concluída e aprovada pelo Reviewer; débito técnico quitado.
-- **Build & QA:** `export:unity` (Node CLI, 17 classes), `oxlint` (0 warnings/erros) e `tsc -b && vite build` OK; teste real no navegador (`http://localhost:5173`) validou todas as 8 abas da Unity Bridge com 0 erros de console/rede.
+- **Fase:** v1.3 concluída e alinhada para produto comercial (**Itch.io / Gumroad / Unity Asset Store**).
+- **Build & QA:** `tsc -b && vite build` OK; todas as abas do Studio testadas no navegador com `0` erros; `unityMCP` conectado na `SampleScene`.
 
 ## Concluído
-- **2026-12-05:** **Fonte Única C# na Unity Bridge (v1.6):** Removidas strings C# hardcoded de `unityExport.ts`; criado `unityScriptsCatalog.ts` (`?raw` direto de `unity-package/` com `server.fs.allow: ['..']`) expondo os 7 scripts reais na `UnityExportView.tsx`.
-- **2026-12-05:** **Protótipo Jogável na Unity (v1.5):** `GameForgeCombat.cs` (`ResolveHeroBuild` + `CombatSession`), `GameForgeEnemyEncounter.cs`, `GameForgeRunController.cs` (WASD + câmera *follow* + HUD tática `OnGUI`) e batalhas validadas em Play Mode.
-- **2026-12-04:** **Primeira Integração Real na Unity (v1.4)** + **Fase 0 Contrato JSON (v1.3.1)** + **Quests/Dialogue (v1.3)** + **Dungeon 3D (v1.2)** + **Multi-Floor Run (v1.1)** + **MVP v1.0**.
+- **2026-12-05:** Direcionamento comercial definido no `GEMINI.md` e `PROXIMOS_PASSOS.md` (foco em *Roguelike Balance & Synergy Lab + Unity Toolkit*).
+- **2026-12-04:** **Visual Quest & Dialogue Forge** + `GameForgeDialogueRunner.cs`.
+- **2026-12-04:** **3D Dungeon & Encounter Architect** (Three.js) + `GameForgeDungeonBuilder.cs`.
+- **2026-12-04:** **Combat Lab** (1v1 + Multi-Floor Run) + editores base + `unity-package/`.
 
-## Arquivos Principais (v1.6)
-- `studio/vite.config.ts`, `studio/src/engine/unityExport.ts`, `studio/src/engine/unityScriptsCatalog.ts`, `studio/src/components/UnityExportView.tsx`
+## Arquivos Principais
+- `studio/` (React + TypeScript + Three.js)
+- `unity-package/` (`GameForgeModels.cs`, `GameForgeCombat.cs`, `GameForgeDungeonBuilder.cs`, `GameForgeDialogueRunner.cs`, `Editor/GameForgeImporter.cs`)
+- `GEMINI.md`, `STATUS.md`, `PROXIMOS_PASSOS.md`, `README.md`
 
 ## Próximo Passo Recomendado
-- **v1.7 — Baús Interativos nas Treasure Rooms (Unity):** Instanciar baús dourados (`GameForgeTreasureChest.cs`) no centro das salas `Treasure` em `GameForgeDungeonBuilder.cs`; ao encostar no baú em Play Mode, conceder Ouro + sortear e equipar um Item/Relíquia do `GameForgeDatabaseSO` (recalculando `HeroBuild`, MaxHP e Sinergias dinamicamente no meio da run!).
+- **Integração Real + Cena Demo na Unity (via `unityMCP`):** Levar `unity-package/` para a Unity, gerar `GameForgeDatabase.asset`, instanciar a Dungeon 3D e iniciar o protótipo da **Demo Scene Jogável**.
 
-## Possíveis Próximas Etapas
-1. **Baús Interativos nas Treasure Rooms (v1.7):** Recompensa de Ouro + Relíquia/Item com recálculo dinâmico de stats e sinergias durante a run.
-2. **NPC & Quest Trigger na Dungeon:** Instanciar `Elder Varn` na sala `Start` conectado ao `GameForgeDialogueRunner.cs` e concluir a quest ao derrotar o `Cinder Warden`.
-3. **Hero/Class Presets no Studio:** Salvar e comparar múltiplos arquétipos de herói no Combat Lab.
+## Possíveis Próximas Etapas (Rumo ao Lançamento)
+1. **Demo Scene Jogável na Unity:** Herói com movimento, combate com floating damage e diálogo com NPC.
+2. **Unity Auto-Sync (1-Clique):** Sincronizar JSON do Studio direto com `Assets/GameForgeData/` sem download manual.
+3. **Empacotamento Comercial:** `.asmdef`, documentação em inglês, versão Free/Lite vs Pro (Itch.io/Gumroad) e submissão Asset Store.

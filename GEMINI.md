@@ -1,7 +1,9 @@
 # Unity Game Forge — Contexto do Projeto
 
-## Visão Geral
+## Visão Geral & Direção de Produto
 Plataforma **AI-First** para design, simulação e balanceamento de jogos **3D Roguelike, Estratégia e RPG**, integrada à **Unity** (Caminho 1: Studio Web como cérebro de dados + Unity como motor gráfico 3D).
+- **Posicionamento Comercial (Itch.io / Gumroad / Unity Asset Store):** *"Roguelike Balance & Synergy Lab + Data-Driven Unity Toolkit"* — foco em simular milhares de *runs* fora do Inspector, validar sinergias/dungeons e sincronizar com a Unity sem fricção.
+- **Padrão de Produto:** scripts Unity em namespace `GameForge.*`, compatíveis com URP e Built-in, organizados com `.asmdef` e acompanhados de cena demo jogável.
 
 ## Stack & Estrutura
 - **Studio Web (`studio/`):** Vite + React + TypeScript (`lucide-react`, `three`), persistência local (`localStorage`) + Import/Export JSON.

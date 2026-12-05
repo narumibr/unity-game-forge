@@ -107,11 +107,62 @@ namespace GameForge.Editor
             builder.database = db;
             builder.BuildDungeon(dungeonAsset.text);
 
+            SetupPlayableHero(builder, db);
             FrameMainCameraOnBounds(builder.CalculateWorldBounds());
 
             Selection.activeGameObject = dungeonRoot;
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
+        }
+
+        private static void SetupPlayableHero(GameForgeDungeonBuilder builder, GameForgeDatabaseSO db)
+        {
+            GameObject playerObj = GameObject.Find("GameForgePlayer");
+            if (playerObj == null)
+            {
+                playerObj = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                playerObj.name = "GameForgePlayer";
+            }
+
+            Collider col = playerObj.GetComponent<Collider>();
+            if (col != null)
+            {
+                col.isTrigger = true;
+            }
+
+            playerObj.transform.position = builder.GetStartRoomWorldCenter();
+            playerObj.transform.localScale = new Vector3(1.35f, 1.35f, 1.35f);
+
+            EnsureFolder("Assets", "GameForge");
+            EnsureFolder("Assets/GameForge", "Materials");
+            const string heroMatPath = "Assets/GameForge/Materials/GF_Hero.mat";
+            Material heroMat = AssetDatabase.LoadAssetAtPath<Material>(heroMatPath);
+            if (heroMat == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                heroMat = new Material(shader) { name = "GF_Hero" };
+                Color cyan = new Color(0.15f, 0.82f, 0.98f);
+                if (heroMat.HasProperty("_BaseColor")) heroMat.SetColor("_BaseColor", cyan);
+                if (heroMat.HasProperty("_Color")) heroMat.SetColor("_Color", cyan);
+                AssetDatabase.CreateAsset(heroMat, heroMatPath);
+            }
+
+            Renderer rend = playerObj.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                rend.sharedMaterial = heroMat;
+            }
+
+            GameForgeRunController controller = playerObj.GetComponent<GameForgeRunController>();
+            if (controller == null)
+            {
+                controller = playerObj.AddComponent<GameForgeRunController>();
+            }
+            controller.database = db;
+            controller.dungeonBuilder = builder;
+            controller.heroVisual = playerObj.transform;
+            EditorUtility.SetDirty(playerObj);
         }
 
         private static void FrameMainCameraOnBounds(Bounds bounds)

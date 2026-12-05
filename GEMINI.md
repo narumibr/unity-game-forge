@@ -5,7 +5,7 @@ Plataforma **AI-First** para design, simulação e balanceamento de jogos **3D R
 
 ## Stack & Estrutura
 - **Studio Web (`studio/`):** Vite + React + TypeScript (`lucide-react`, `three`), persistência local (`localStorage`) + Import/Export JSON.
-- **Unity Bridge (`studio/src/engine/unityExport.ts` + `studio/scripts/export-unity.ts` + `unity-package/`):** Gera e valida `unity-package/Data/gameforge-data.json` e `dungeon-seed.json` contra os modelos C# (`GameForgeModels.cs`, `GameForgeImporter.cs`, `GameForgeCombat.cs`, `GameForgeDungeonBuilder.cs`, `GameForgeDialogueRunner.cs`) compatíveis com `ScriptableObject` na Unity.
+- **Unity Bridge (`studio/src/engine/unityExport.ts` + `studio/scripts/export-unity.ts` + `unity-package/`):** Gera e valida `unity-package/Data/gameforge-data.json` e `dungeon-seed.json` contra os modelos C# (`GameForgeModels.cs`, `GameForgeImporter.cs`, `GameForgeCombat.cs`, `GameForgeDungeonBuilder.cs`, `GameForgeEnemyEncounter.cs`, `GameForgeRunController.cs`, `GameForgeDialogueRunner.cs`) compatíveis com `ScriptableObject` na Unity.
 - **Unity MCP (`unityMCP`):** Conectado ao Editor da Unity para inspeção de cena, criação de scripts e automação direta no projeto Unity.
 - **Comandos no Windows PowerShell:** usar `npm.cmd` (ex: `npm.cmd run dev`, `npm.cmd run build`, `npm.cmd run export:unity`), pois `npm.ps1` é bloqueado pela política de execução.
 

@@ -139,6 +139,16 @@ namespace GameForge
                     }
 
                     marker.name = $"EnemySpawn_{enemyId}";
+                    var encounter = marker.GetComponent<GameForgeEnemyEncounter>();
+                    if (encounter == null)
+                    {
+                        encounter = marker.AddComponent<GameForgeEnemyEncounter>();
+                    }
+                    encounter.enemyId = enemyId;
+                    encounter.roomId = room.id;
+                    encounter.roomType = room.type;
+                    encounter.defeated = false;
+
                     marker.transform.SetParent(floor.transform, true);
                     markerCount++;
                 }
@@ -170,6 +180,23 @@ namespace GameForge
 #endif
 
             Debug.Log($"[GameForge] Built 3D Dungeon (seed {layout.seed}): {layout.rooms.Count} rooms, {layout.corridors.Count} corridors, {markerCount} enemy spawns.");
+        }
+
+        public Vector3 GetStartRoomWorldCenter()
+        {
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                Transform child = transform.GetChild(i);
+                if (child.name.EndsWith("_Start"))
+                {
+                    return child.position + Vector3.up * 1.25f;
+                }
+            }
+            if (transform.childCount > 0)
+            {
+                return transform.GetChild(0).position + Vector3.up * 1.25f;
+            }
+            return transform.position + Vector3.up * 1.25f;
         }
 
         public Bounds CalculateWorldBounds()

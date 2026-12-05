@@ -20,7 +20,8 @@ Gera e valida contra os modelos C#:
 ## Como integrar no Projeto Unity
 1. Copie `unity-package/Scripts`, `unity-package/Editor` e `unity-package/Data` para `Assets/GameForge/` no seu projeto Unity.
 2. No Editor da Unity, execute **Tools → GameForge → Import Bundled Data** (gera `Assets/GameForge/Data/GameForgeDatabase.asset`).
-3. Execute **Tools → GameForge → Build Dungeon In Scene** para instanciar a Dungeon 3D com materiais URP/Standard e marcadores de inimigos na cena ativa (ou use **Import JSON Database...** para importar qualquer JSON customizado).
+3. Execute **Tools → GameForge → Build Dungeon In Scene** para instanciar a Dungeon 3D com materiais URP/Standard, marcadores de encontro e o `GameForgePlayer` (`Vanguard Hero`) na sala `Start`.
+4. Dê **Play** na Unity: mova-se com **WASD / Setas** pelos pisos e corredores, encoste nos inimigos para abrir o combate tático por turnos (`[1-3]` Skills, `[Space]` Ataque Básico, `[Q]` Auto-Turn) com paridade matemática exata ao Studio.
 
 ## Módulos inclusos
 1. **Items & Relics:** Editor de itens, raridades, slots, modificadores de status e tags de sinergia.
